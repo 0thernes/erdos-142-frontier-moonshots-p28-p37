@@ -1,0 +1,15 @@
+import ZeroGapDoubling160
+
+#print axioms ZeroGapDoubling160.F160_137_ratio
+#print axioms ZeroGapDoubling160.F160_137_mono
+#print axioms ZeroGapDoubling160.F160_137_sub
+#print axioms ZeroGapDoubling160.F160_137_glue
+#print axioms ZeroGapDoubling160.F160_137_cap
+#print axioms ZeroGapDoubling160.F160_137_asym_mod3
+#print axioms ZeroGapDoubling160.F160_137_all_stanley_lifts
+#print axioms ZeroGapDoubling160.F160_137_all_interval_lifts
+#print axioms ZeroGapDoubling160.free3_count_21_le_9
+#print axioms ZeroGapDoubling160.free3_asym_mod3_true
+#print axioms ZeroGapDoubling160.abstract_doubling_160_137
+#print axioms ZeroGapDoubling160.zero_gap_minimax_160_137
+#print axioms ZeroGapDoubling160.six_fifths_and_five_fourths_blocked

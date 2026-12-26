@@ -1,0 +1,477 @@
+{
+  "exact_optimum": {
+    "x_star_50d": "0.59307033081725358248132643352736616477753305724784",
+    "c_star_cube_50d": "20.9129010118464522186072164417638008252622180313723",
+    "c_star_50d": "2.75510461302363300022127654653368619521587542646352"
+  },
+  "rational_certificates": {
+    "cert_275510462_at_0.59307": true,
+    "cert_2755105_at_0.593": true,
+    "amgm_17_10_6_proves_2755_lt_c_star": true,
+    "bernoulli_threshold_N0": 6157,
+    "exact_sharp_threshold_N_min": 3383
+  },
+  "monomial_counts_p3": [
+    {
+      "n": 0,
+      "d": 0,
+      "m3_n_d": 1,
+      "eg_bound_3m": 3,
+      "asymp_3_2755105_n": 3.0,
+      "known_cap_max": 1
+    },
+    {
+      "n": 1,
+      "d": 0,
+      "m3_n_d": 1,
+      "eg_bound_3m": 3,
+      "asymp_3_2755105_n": 8.2653,
+      "known_cap_max": 2
+    },
+    {
+      "n": 2,
+      "d": 1,
+      "m3_n_d": 3,
+      "eg_bound_3m": 9,
+      "asymp_3_2755105_n": 22.7718,
+      "known_cap_max": 4
+    },
+    {
+      "n": 3,
+      "d": 2,
+      "m3_n_d": 10,
+      "eg_bound_3m": 30,
+      "asymp_3_2755105_n": 62.7387,
+      "known_cap_max": 9
+    },
+    {
+      "n": 4,
+      "d": 2,
+      "m3_n_d": 15,
+      "eg_bound_3m": 45,
+      "asymp_3_2755105_n": 172.8518,
+      "known_cap_max": 20
+    },
+    {
+      "n": 5,
+      "d": 3,
+      "m3_n_d": 51,
+      "eg_bound_3m": 153,
+      "asymp_3_2755105_n": 476.2248,
+      "known_cap_max": 45
+    },
+    {
+      "n": 6,
+      "d": 4,
+      "m3_n_d": 168,
+      "eg_bound_3m": 504,
+      "asymp_3_2755105_n": 1312.0494,
+      "known_cap_max": 112
+    },
+    {
+      "n": 7,
+      "d": 4,
+      "m3_n_d": 274,
+      "eg_bound_3m": 822,
+      "asymp_3_2755105_n": 3614.8338,
+      "known_cap_max": null
+    },
+    {
+      "n": 8,
+      "d": 5,
+      "m3_n_d": 927,
+      "eg_bound_3m": 2781,
+      "asymp_3_2755105_n": 9959.2468,
+      "known_cap_max": null
+    },
+    {
+      "n": 9,
+      "d": 6,
+      "m3_n_d": 3061,
+      "eg_bound_3m": 9183,
+      "asymp_3_2755105_n": 27438.7706,
+      "known_cap_max": null
+    },
+    {
+      "n": 10,
+      "d": 6,
+      "m3_n_d": 5193,
+      "eg_bound_3m": 15579,
+      "asymp_3_2755105_n": 75596.6941,
+      "known_cap_max": null
+    },
+    {
+      "n": 11,
+      "d": 7,
+      "m3_n_d": 17469,
+      "eg_bound_3m": 52407,
+      "asymp_3_2755105_n": 208276.83,
+      "known_cap_max": null
+    },
+    {
+      "n": 12,
+      "d": 8,
+      "m3_n_d": 57720,
+      "eg_bound_3m": 173160,
+      "asymp_3_2755105_n": 573824.5356,
+      "known_cap_max": null
+    }
+  ],
+  "general_odd_primes": [
+    {
+      "p": 3,
+      "x_opt": 0.59307033,
+      "c_p": 2.75510461,
+      "ratio_cp_over_p": 0.9183682
+    },
+    {
+      "p": 5,
+      "x_opt": 0.70415268,
+      "c_p": 4.46157777,
+      "ratio_cp_over_p": 0.89231555
+    },
+    {
+      "p": 7,
+      "x_opt": 0.76780678,
+      "c_p": 6.15620486,
+      "ratio_cp_over_p": 0.87945784
+    },
+    {
+      "p": 11,
+      "x_opt": 0.83776748,
+      "c_p": 9.53368539,
+      "ratio_cp_over_p": 0.86669867
+    },
+    {
+      "p": 13,
+      "x_opt": 0.8590251,
+      "c_p": 11.21990799,
+      "ratio_cp_over_p": 0.86306985
+    },
+    {
+      "p": 17,
+      "x_opt": 0.88830758,
+      "c_p": 14.59011716,
+      "ratio_cp_over_p": 0.85824219
+    },
+    {
+      "p": 19,
+      "x_opt": 0.89881857,
+      "c_p": 16.27455107,
+      "ratio_cp_over_p": 0.85655532
+    }
+  ],
+  "pellegrino_cap4_verified": true,
+  "atg_lemma_4_3_M1_to_20": [
+    {
+      "M": 1,
+      "rothNumberNat_M": 1,
+      "witness_B": [
+        0
+      ],
+      "collapsed_diag_size": 1,
+      "product_diag_size": 1,
+      "triangle_dim": 3,
+      "adversarial_3ap_offdiag_val": null
+    },
+    {
+      "M": 2,
+      "rothNumberNat_M": 2,
+      "witness_B": [
+        0,
+        1
+      ],
+      "collapsed_diag_size": 2,
+      "product_diag_size": 4,
+      "triangle_dim": 6,
+      "adversarial_3ap_offdiag_val": null
+    },
+    {
+      "M": 3,
+      "rothNumberNat_M": 2,
+      "witness_B": [
+        0,
+        1
+      ],
+      "collapsed_diag_size": 2,
+      "product_diag_size": 6,
+      "triangle_dim": 9,
+      "adversarial_3ap_offdiag_val": 3
+    },
+    {
+      "M": 4,
+      "rothNumberNat_M": 3,
+      "witness_B": [
+        0,
+        1,
+        3
+      ],
+      "collapsed_diag_size": 3,
+      "product_diag_size": 12,
+      "triangle_dim": 12,
+      "adversarial_3ap_offdiag_val": 4
+    },
+    {
+      "M": 5,
+      "rothNumberNat_M": 4,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "collapsed_diag_size": 4,
+      "product_diag_size": 20,
+      "triangle_dim": 15,
+      "adversarial_3ap_offdiag_val": 5
+    },
+    {
+      "M": 6,
+      "rothNumberNat_M": 4,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "collapsed_diag_size": 4,
+      "product_diag_size": 24,
+      "triangle_dim": 18,
+      "adversarial_3ap_offdiag_val": 6
+    },
+    {
+      "M": 7,
+      "rothNumberNat_M": 4,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "collapsed_diag_size": 4,
+      "product_diag_size": 28,
+      "triangle_dim": 21,
+      "adversarial_3ap_offdiag_val": 7
+    },
+    {
+      "M": 8,
+      "rothNumberNat_M": 4,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "collapsed_diag_size": 4,
+      "product_diag_size": 32,
+      "triangle_dim": 24,
+      "adversarial_3ap_offdiag_val": 8
+    },
+    {
+      "M": 9,
+      "rothNumberNat_M": 5,
+      "witness_B": [
+        0,
+        1,
+        3,
+        7,
+        8
+      ],
+      "collapsed_diag_size": 5,
+      "product_diag_size": 45,
+      "triangle_dim": 27,
+      "adversarial_3ap_offdiag_val": 9
+    },
+    {
+      "M": 10,
+      "rothNumberNat_M": 5,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4,
+        9
+      ],
+      "collapsed_diag_size": 5,
+      "product_diag_size": 50,
+      "triangle_dim": 30,
+      "adversarial_3ap_offdiag_val": 10
+    },
+    {
+      "M": 11,
+      "rothNumberNat_M": 6,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        10
+      ],
+      "collapsed_diag_size": 6,
+      "product_diag_size": 66,
+      "triangle_dim": 33,
+      "adversarial_3ap_offdiag_val": 11
+    },
+    {
+      "M": 12,
+      "rothNumberNat_M": 6,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        10
+      ],
+      "collapsed_diag_size": 6,
+      "product_diag_size": 72,
+      "triangle_dim": 36,
+      "adversarial_3ap_offdiag_val": 12
+    },
+    {
+      "M": 13,
+      "rothNumberNat_M": 7,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        10,
+        12
+      ],
+      "collapsed_diag_size": 7,
+      "product_diag_size": 91,
+      "triangle_dim": 39,
+      "adversarial_3ap_offdiag_val": 13
+    },
+    {
+      "M": 14,
+      "rothNumberNat_M": 8,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        10,
+        12,
+        13
+      ],
+      "collapsed_diag_size": 8,
+      "product_diag_size": 112,
+      "triangle_dim": 42,
+      "adversarial_3ap_offdiag_val": 14
+    },
+    {
+      "M": 15,
+      "rothNumberNat_M": 8,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        10,
+        12,
+        13
+      ],
+      "collapsed_diag_size": 8,
+      "product_diag_size": 120,
+      "triangle_dim": 45,
+      "adversarial_3ap_offdiag_val": 15
+    },
+    {
+      "M": 16,
+      "rothNumberNat_M": 8,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        10,
+        12,
+        13
+      ],
+      "collapsed_diag_size": 8,
+      "product_diag_size": 128,
+      "triangle_dim": 48,
+      "adversarial_3ap_offdiag_val": 16
+    },
+    {
+      "M": 17,
+      "rothNumberNat_M": 8,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        10,
+        12,
+        13
+      ],
+      "collapsed_diag_size": 8,
+      "product_diag_size": 136,
+      "triangle_dim": 51,
+      "adversarial_3ap_offdiag_val": 17
+    },
+    {
+      "M": 18,
+      "rothNumberNat_M": 8,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        10,
+        12,
+        13
+      ],
+      "collapsed_diag_size": 8,
+      "product_diag_size": 144,
+      "triangle_dim": 54,
+      "adversarial_3ap_offdiag_val": 18
+    },
+    {
+      "M": 19,
+      "rothNumberNat_M": 8,
+      "witness_B": [
+        0,
+        1,
+        3,
+        4,
+        9,
+        10,
+        12,
+        13
+      ],
+      "collapsed_diag_size": 8,
+      "product_diag_size": 152,
+      "triangle_dim": 57,
+      "adversarial_3ap_offdiag_val": 19
+    },
+    {
+      "M": 20,
+      "rothNumberNat_M": 9,
+      "witness_B": [
+        0,
+        1,
+        5,
+        6,
+        8,
+        13,
+        14,
+        17,
+        19
+      ],
+      "collapsed_diag_size": 9,
+      "product_diag_size": 180,
+      "triangle_dim": 60,
+      "adversarial_3ap_offdiag_val": 20
+    }
+  ]
+}

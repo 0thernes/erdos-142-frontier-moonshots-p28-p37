@@ -1,0 +1,557 @@
+{
+  "project": "Point 31: Quarter-Power Wall Obstructions & OpenAI ATG Bridge",
+  "author": "Alexander Stephen Donahue",
+  "orcid": "0009-0006-8168-9648",
+  "status": "ALL_PASSED",
+  "obstruction_A": {
+    "slope_table": [
+      {
+        "c_label": "1/16",
+        "c": 0.0625,
+        "slope": 0.12396375672179276,
+        "lower_bound": 0.11389697691228658,
+        "upper_bound": 0.13525266008334033,
+        "pos_verified": true,
+        "bracket_verified": true
+      },
+      {
+        "c_label": "1/64",
+        "c": 0.015625,
+        "slope": 0.01652229761444311,
+        "lower_bound": 0.016149571353234665,
+        "upper_bound": 0.01690658251041754,
+        "pos_verified": true,
+        "bracket_verified": true
+      },
+      {
+        "c_label": "1/1024",
+        "c": 0.0009765625,
+        "slope": 0.0005275582897743856,
+        "lower_bound": 0.0005267873810451424,
+        "upper_bound": 0.0005283307034505482,
+        "pos_verified": true,
+        "bracket_verified": true
+      },
+      {
+        "c_label": "1e-6",
+        "c": 1e-06,
+        "slope": 2.41366426689553e-07,
+        "lower_bound": 2.413660646428098e-07,
+        "upper_bound": 2.4136678874100374e-07,
+        "pos_verified": true,
+        "bracket_verified": true
+      }
+    ],
+    "crossing_factor_minima": [
+      {
+        "L": "10^2",
+        "log_L": 4.605170185988092,
+        "optimal_c": 0.0625,
+        "min_crossing_factor": 4313.035597818658,
+        "log_min_crossing_factor": 8.369397250223487
+      },
+      {
+        "L": "10^4",
+        "log_L": 9.210340371976184,
+        "optimal_c": 0.042955579924435765,
+        "min_crossing_factor": 6569.384166860069,
+        "log_min_crossing_factor": 8.790175372969673
+      },
+      {
+        "L": "10^8",
+        "log_L": 18.420680743952367,
+        "optimal_c": 0.028083060257326344,
+        "min_crossing_factor": 10399.687349464046,
+        "log_min_crossing_factor": 9.249531022126043
+      },
+      {
+        "L": "10^16",
+        "log_L": 36.841361487904734,
+        "optimal_c": 0.017906549803761874,
+        "min_crossing_factor": 16984.39642649684,
+        "log_min_crossing_factor": 9.740050344284551
+      },
+      {
+        "L": "10^32",
+        "log_L": 73.68272297580947,
+        "optimal_c": 0.010860871465652816,
+        "min_crossing_factor": 28443.036348284444,
+        "log_min_crossing_factor": 10.255658641519522
+      },
+      {
+        "L": "10^64",
+        "log_L": 147.36544595161894,
+        "optimal_c": 0.006587451535116519,
+        "min_crossing_factor": 48608.383971287585,
+        "log_min_crossing_factor": 10.791551304707774
+      }
+    ],
+    "passed": true
+  },
+  "obstruction_B": {
+    "C": 1.0,
+    "inversion_table": [
+      {
+        "N": "10^10",
+        "log_N": 23.02585092994046,
+        "log_log_N": 3.136617538242002,
+        "L_implied": 2.3625120173338265,
+        "quarter_target_logN_1_4": 2.1905537912108164,
+        "verified_lower_bound": 1.2368673884104417,
+        "asymptotic_16_C_1_4_formula": 2.4737347768208835,
+        "ratio_L_over_logN_1_4": 1.0784998874772946,
+        "relative_equation_residual": 4.628771839455777e-16
+      },
+      {
+        "N": "10^20",
+        "log_N": 46.05170185988092,
+        "log_log_N": 3.829764718801947,
+        "L_implied": 2.642598987695804,
+        "quarter_target_logN_1_4": 2.605022154304088,
+        "verified_lower_bound": 1.3311450272662337,
+        "asymptotic_16_C_1_4_formula": 2.6622900545324675,
+        "ratio_L_over_logN_1_4": 1.0144247653823713,
+        "relative_equation_residual": 1.0800467625396813e-15
+      },
+      {
+        "N": "10^50",
+        "log_N": 115.12925464970229,
+        "log_log_N": 4.746055450676102,
+        "L_implied": 3.0858153578884027,
+        "quarter_target_logN_1_4": 3.2756419418866183,
+        "verified_lower_bound": 1.5035920447076585,
+        "asymptotic_16_C_1_4_formula": 3.007184089415317,
+        "ratio_L_over_logN_1_4": 0.9420490434040284,
+        "relative_equation_residual": 7.406034943129244e-16
+      },
+      {
+        "N": "10^100",
+        "log_N": 230.25850929940458,
+        "log_log_N": 5.439202631236047,
+        "L_implied": 3.4859308095222783,
+        "quarter_target_logN_1_4": 3.8954167034928964,
+        "verified_lower_bound": 1.670268547383157,
+        "asymptotic_16_C_1_4_formula": 3.340537094766314,
+        "ratio_L_over_logN_1_4": 0.8948800795551743,
+        "relative_equation_residual": 3.703017471564622e-16
+      },
+      {
+        "N": "10^200",
+        "log_N": 460.51701859880916,
+        "log_log_N": 6.132349811795993,
+        "L_implied": 3.951773630332239,
+        "quarter_target_logN_1_4": 4.632457259694197,
+        "verified_lower_bound": 1.8706733565921843,
+        "asymptotic_16_C_1_4_formula": 3.7413467131843685,
+        "ratio_L_over_logN_1_4": 0.8530620810505023,
+        "relative_equation_residual": 2.4686783143764146e-16
+      },
+      {
+        "N": "10^500",
+        "log_N": 1151.2925464970228,
+        "log_log_N": 7.048640543670148,
+        "L_implied": 4.6867257565193885,
+        "quarter_target_logN_1_4": 5.825006619916887,
+        "verified_lower_bound": 2.194035960595494,
+        "asymptotic_16_C_1_4_formula": 4.388071921190988,
+        "ratio_L_over_logN_1_4": 0.8045871983208597,
+        "relative_equation_residual": 1.974942651501132e-16
+      },
+      {
+        "N": "10^1000",
+        "log_N": 2302.5850929940457,
+        "log_log_N": 7.741787724230093,
+        "L_implied": 5.349251383420642,
+        "quarter_target_logN_1_4": 6.927139317343113,
+        "verified_lower_bound": 2.489621309893035,
+        "asymptotic_16_C_1_4_formula": 4.97924261978607,
+        "ratio_L_over_logN_1_4": 0.7722165151245051,
+        "relative_equation_residual": 3.949885303002264e-16
+      }
+    ],
+    "C10_ratio_monotone_decay": true,
+    "C10_ratio_first_last": [
+      0.9130111335428613,
+      0.5032280498235018
+    ],
+    "passed": true
+  },
+  "atg_theorem_1_ranks": {
+    "witness_3x3": {
+      "rank_F2_M": 3,
+      "rank_Q_M_plus_16B": 3,
+      "det_M_plus_16B": -1375,
+      "det_odd": true
+    },
+    "adversarial_noneven_control": {
+      "rank_F2_I2": 2,
+      "rank_Q_I2_minus_I2": 0,
+      "rank_dropped": true
+    },
+    "randomized_exact_tests_passed": 60,
+    "composite_decomposition_tests_passed": 60,
+    "passed": true
+  },
+  "atg_theorem_2_lemma43_scaling": {
+    "M_range": [
+      1,
+      20
+    ],
+    "oeis_A003002_matched": true,
+    "exhaustive_diagonal_restriction_verified_M_up_to": 7,
+    "adversarial_3AP_offdiagonal_entry": 1,
+    "scaling_table": [
+      {
+        "M": 1,
+        "n_eq_3M": 3,
+        "r3_M": 1,
+        "witness": [
+          0
+        ],
+        "diagonal_size_M_times_r3": 1,
+        "flattening_rank_n_sq": 9,
+        "ratio_diag_over_n_sq": 0.1111111111111111,
+        "omega2_bound_9M": 9,
+        "trivial_bound_M": 1
+      },
+      {
+        "M": 2,
+        "n_eq_3M": 6,
+        "r3_M": 2,
+        "witness": [
+          0,
+          1
+        ],
+        "diagonal_size_M_times_r3": 4,
+        "flattening_rank_n_sq": 36,
+        "ratio_diag_over_n_sq": 0.1111111111111111,
+        "omega2_bound_9M": 18,
+        "trivial_bound_M": 2
+      },
+      {
+        "M": 3,
+        "n_eq_3M": 9,
+        "r3_M": 2,
+        "witness": [
+          0,
+          1
+        ],
+        "diagonal_size_M_times_r3": 6,
+        "flattening_rank_n_sq": 81,
+        "ratio_diag_over_n_sq": 0.07407407407407407,
+        "omega2_bound_9M": 27,
+        "trivial_bound_M": 3
+      },
+      {
+        "M": 4,
+        "n_eq_3M": 12,
+        "r3_M": 3,
+        "witness": [
+          0,
+          1,
+          3
+        ],
+        "diagonal_size_M_times_r3": 12,
+        "flattening_rank_n_sq": 144,
+        "ratio_diag_over_n_sq": 0.08333333333333333,
+        "omega2_bound_9M": 36,
+        "trivial_bound_M": 4
+      },
+      {
+        "M": 5,
+        "n_eq_3M": 15,
+        "r3_M": 4,
+        "witness": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "diagonal_size_M_times_r3": 20,
+        "flattening_rank_n_sq": 225,
+        "ratio_diag_over_n_sq": 0.08888888888888889,
+        "omega2_bound_9M": 45,
+        "trivial_bound_M": 5
+      },
+      {
+        "M": 6,
+        "n_eq_3M": 18,
+        "r3_M": 4,
+        "witness": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "diagonal_size_M_times_r3": 24,
+        "flattening_rank_n_sq": 324,
+        "ratio_diag_over_n_sq": 0.07407407407407407,
+        "omega2_bound_9M": 54,
+        "trivial_bound_M": 6
+      },
+      {
+        "M": 7,
+        "n_eq_3M": 21,
+        "r3_M": 4,
+        "witness": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "diagonal_size_M_times_r3": 28,
+        "flattening_rank_n_sq": 441,
+        "ratio_diag_over_n_sq": 0.06349206349206349,
+        "omega2_bound_9M": 63,
+        "trivial_bound_M": 7
+      },
+      {
+        "M": 8,
+        "n_eq_3M": 24,
+        "r3_M": 4,
+        "witness": [
+          0,
+          1,
+          3,
+          4
+        ],
+        "diagonal_size_M_times_r3": 32,
+        "flattening_rank_n_sq": 576,
+        "ratio_diag_over_n_sq": 0.05555555555555555,
+        "omega2_bound_9M": 72,
+        "trivial_bound_M": 8
+      },
+      {
+        "M": 9,
+        "n_eq_3M": 27,
+        "r3_M": 5,
+        "witness": [
+          0,
+          1,
+          3,
+          7,
+          8
+        ],
+        "diagonal_size_M_times_r3": 45,
+        "flattening_rank_n_sq": 729,
+        "ratio_diag_over_n_sq": 0.06172839506172839,
+        "omega2_bound_9M": 81,
+        "trivial_bound_M": 9
+      },
+      {
+        "M": 10,
+        "n_eq_3M": 30,
+        "r3_M": 5,
+        "witness": [
+          0,
+          1,
+          3,
+          4,
+          9
+        ],
+        "diagonal_size_M_times_r3": 50,
+        "flattening_rank_n_sq": 900,
+        "ratio_diag_over_n_sq": 0.05555555555555555,
+        "omega2_bound_9M": 90,
+        "trivial_bound_M": 10
+      },
+      {
+        "M": 11,
+        "n_eq_3M": 33,
+        "r3_M": 6,
+        "witness": [
+          0,
+          1,
+          3,
+          4,
+          9,
+          10
+        ],
+        "diagonal_size_M_times_r3": 66,
+        "flattening_rank_n_sq": 1089,
+        "ratio_diag_over_n_sq": 0.06060606060606061,
+        "omega2_bound_9M": 99,
+        "trivial_bound_M": 11
+      },
+      {
+        "M": 12,
+        "n_eq_3M": 36,
+        "r3_M": 6,
+        "witness": [
+          0,
+          1,
+          3,
+          4,
+          9,
+          10
+        ],
+        "diagonal_size_M_times_r3": 72,
+        "flattening_rank_n_sq": 1296,
+        "ratio_diag_over_n_sq": 0.05555555555555555,
+        "omega2_bound_9M": 108,
+        "trivial_bound_M": 12
+      },
+      {
+        "M": 13,
+        "n_eq_3M": 39,
+        "r3_M": 7,
+        "witness": [
+          0,
+          1,
+          3,
+          4,
+          9,
+          10,
+          12
+        ],
+        "diagonal_size_M_times_r3": 91,
+        "flattening_rank_n_sq": 1521,
+        "ratio_diag_over_n_sq": 0.05982905982905983,
+        "omega2_bound_9M": 117,
+        "trivial_bound_M": 13
+      },
+      {
+        "M": 14,
+        "n_eq_3M": 42,
+        "r3_M": 8,
+        "witness": [
+          0,
+          1,
+          3,
+          4,
+          9,
+          10,
+          12,
+          13
+        ],
+        "diagonal_size_M_times_r3": 112,
+        "flattening_rank_n_sq": 1764,
+        "ratio_diag_over_n_sq": 0.06349206349206349,
+        "omega2_bound_9M": 126,
+        "trivial_bound_M": 14
+      },
+      {
+        "M": 15,
+        "n_eq_3M": 45,
+        "r3_M": 8,
+        "witness": [
+          0,
+          1,
+          3,
+          4,
+          9,
+          10,
+          12,
+          13
+        ],
+        "diagonal_size_M_times_r3": 120,
+        "flattening_rank_n_sq": 2025,
+        "ratio_diag_over_n_sq": 0.05925925925925926,
+        "omega2_bound_9M": 135,
+        "trivial_bound_M": 15
+      },
+      {
+        "M": 16,
+        "n_eq_3M": 48,
+        "r3_M": 8,
+        "witness": [
+          0,
+          1,
+          3,
+          4,
+          9,
+          10,
+          12,
+          13
+        ],
+        "diagonal_size_M_times_r3": 128,
+        "flattening_rank_n_sq": 2304,
+        "ratio_diag_over_n_sq": 0.05555555555555555,
+        "omega2_bound_9M": 144,
+        "trivial_bound_M": 16
+      },
+      {
+        "M": 17,
+        "n_eq_3M": 51,
+        "r3_M": 8,
+        "witness": [
+          0,
+          1,
+          3,
+          4,
+          9,
+          10,
+          12,
+          13
+        ],
+        "diagonal_size_M_times_r3": 136,
+        "flattening_rank_n_sq": 2601,
+        "ratio_diag_over_n_sq": 0.05228758169934641,
+        "omega2_bound_9M": 153,
+        "trivial_bound_M": 17
+      },
+      {
+        "M": 18,
+        "n_eq_3M": 54,
+        "r3_M": 8,
+        "witness": [
+          0,
+          1,
+          3,
+          4,
+          9,
+          10,
+          12,
+          13
+        ],
+        "diagonal_size_M_times_r3": 144,
+        "flattening_rank_n_sq": 2916,
+        "ratio_diag_over_n_sq": 0.04938271604938271,
+        "omega2_bound_9M": 162,
+        "trivial_bound_M": 18
+      },
+      {
+        "M": 19,
+        "n_eq_3M": 57,
+        "r3_M": 8,
+        "witness": [
+          0,
+          1,
+          3,
+          4,
+          9,
+          10,
+          12,
+          13
+        ],
+        "diagonal_size_M_times_r3": 152,
+        "flattening_rank_n_sq": 3249,
+        "ratio_diag_over_n_sq": 0.04678362573099415,
+        "omega2_bound_9M": 171,
+        "trivial_bound_M": 19
+      },
+      {
+        "M": 20,
+        "n_eq_3M": 60,
+        "r3_M": 9,
+        "witness": [
+          0,
+          1,
+          5,
+          6,
+          8,
+          13,
+          14,
+          17,
+          19
+        ],
+        "diagonal_size_M_times_r3": 180,
+        "flattening_rank_n_sq": 3600,
+        "ratio_diag_over_n_sq": 0.05,
+        "omega2_bound_9M": 180,
+        "trivial_bound_M": 20
+      }
+    ],
+    "passed": true
+  }
+}

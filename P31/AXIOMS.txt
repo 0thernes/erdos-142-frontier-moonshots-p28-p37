@@ -1,0 +1,91 @@
+'QuarterWall.allSubquarter_of_superSubquarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.superSubquarter_of_constantQuarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.superSubquarter_of_logLogPower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.allSubquarter_of_logLogPower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.profileAllSubNotSuper_satisfies_allSubquarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.profileAllSubNotSuper_fails_superSubquarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.profileSuperHalfNotLogLog_satisfies_superHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.profileSuperHalfNotLogLog_fails_logLogPower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.profileLogLogNotQuarter_satisfies_logLogPower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.profileLogLogNotQuarter_fails_constantQuarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.profileLogLogNotQuarter_eventually_strictMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.strict_hierarchy_subquarter_superSubquarter_quarter' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ObstructionA.slope_pos_of_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionA.slope_le_linear_over_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionA.slope_ge_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionA.slope_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionA.epoch_walk_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionA.epoch_walk_tight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionA.fixed_c_epoch_exact_exponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionA.fixed_c_epoch_ratio_tendsto_atTop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionA.fixed_c_epoch_strictly_superquadratic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ObstructionA.dynamic_slope_asymptotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionA.dynamic_compression_beats_every_polynomial' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ObstructionA.prefactor_times_slope_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionB.exists_unique_log_sq_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionB.log_sq_implied_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionB.log_sq_terminal_implies_logLog_inv_sqrt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ObstructionB.log_sq_implied_ratio_tendsto_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionB.log_sq_bohr_obstruction_blocks_quarter_constant' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ObstructionB.constantQuarterBound_of_sharpQuarticTerminal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ObstructionB.constantQuarterBound_of_sharpQuarticRuns' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ObstructionB.quartic_of_sharpStepBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionB.quartic_of_subcubicRankBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ObstructionB.constantQuarterBound_of_sharpStepRuns' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ObstructionB.constantQuarterBound_of_subcubicRankRuns' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ObstructionB.constantQuarterBound_of_routeB1_or_routeB2' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ATGBridge.matrix_rank_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ATGBridge.matrix_rank_mod_prime_le_rat_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ATGBridge.matrix_rank_mod_prime_le_rat_rank_perturbed' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ATGBridge.atg_2adic_rank_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ATGBridge.atg_composite_decomposition_rank_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ATGBridge.mm_flattening_rank_eq_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ATGBridge.behrend_coordinate_restriction_diagonal' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ATGBridge.exists_atg_lemma43_diagonal_restriction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ATGBridge.atg_behrend_scaling_barrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.ATGBridge.atg_flattening_dominating_invariant_blocked' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.ATGBridge.atg_subquadratic_invariant_implies_quarter_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.NonVacuity.witness_sharpStepBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.NonVacuity.witness_subcubicRankBounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.NonVacuity.witness_atg_2adic_rank_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'QuarterWall.NonVacuity.adversarial_noneven_perturbation_drops_rank' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.NonVacuity.adversarial_threeAP_breaks_diagonal_restriction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'QuarterWall.NonVacuity.witness_flatteningRankInvariant_barrier' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

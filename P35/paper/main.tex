@@ -1,0 +1,577 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,xurl}
+\usepackage[margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[bookmarksnumbered,hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Machine-Checked Lean 4 + Mathlib Formalization of the Ellenberg-Gijswijt Cap-Set Upper Bound and the ATG Slice-Rank Triangle-Tensor Bridge},
+  pdfauthor={Alexander Stephen Donahue}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\lid}[1]{{\ttfamily\small #1}}
+\newcommand{\mlid}[1]{\text{\ttfamily\small #1}}
+\newcommand{\us}{\_\allowbreak}
+\newcommand{\fsl}{/\allowbreak}
+\newcommand{\fdot}{.\allowbreak}
+\newcommand{\pkg}{\lid{Ellenberg\allowbreak Gijswijt\allowbreak Mathlib}}
+
+\allowdisplaybreaks
+\setlength{\emergencystretch}{3em}
+
+\begin{document}
+
+\title[Lean~4 Formalization of Ellenberg--Gijswijt and ATG Slice-Rank Bridge]{A Complete Lean~4 + Mathlib Formalization of the\\[3pt]
+Ellenberg--Gijswijt Cap-Set Upper Bound ($2.756^n$) and\\[2pt]
+the Arithmetic Tensor Geometry Slice-Rank Bridge}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, WA, USA}
+\email{0\_0@0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+GitHub: \href{https://github.com/0thernes}{https://github.com/0thernes}.
+AI-assisted independent research preprint; all $42$ audited formal declarations across $8$
+modular Lean~4.35.0 + Mathlib files ($2{,}925$ lines) are machine-checked with zero
+\texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}/\texttt{bv\_decide},
+and zero custom axioms (strictly within \texttt{[propext, Classical.choice, Quot.sound]}).
+Erd\H{o}s Problem~\#142 remains open. This manuscript has not undergone external peer review.}
+\date{December 16, 2026}
+\subjclass[2020]{Primary 11B25, 05D10; Secondary 15A69, 68V20}
+\keywords{Cap-set problem, Ellenberg--Gijswijt theorem, slice rank, Tao diagonal lemma,
+3-term arithmetic progressions, Erd\H{o}s Problem \#142, Arithmetic Tensor Geometry,
+matrix multiplication tensor, Lean~4, Mathlib}
+
+\begin{abstract}
+We present a complete, unconditional, modular Lean~4.35.0 + Mathlib formalization of the
+Ellenberg--Gijswijt (2017) exponential upper bound on cap sets in $\F_3^n$ and $3$-AP-free
+subsets of $\F_p^n$, unified via Tao's (2016) slice-rank method with a formalization of
+the Behrend--to--triangle-tensor diagonal restriction bridge (Lemma~4.3 of the December~2026
+Arithmetic Tensor Geometry framework) and exact low-rank perturbation stability.
+Across $8$ Lean~4 files ($2{,}925$ lines) with zero \texttt{sorry}, zero \texttt{admit},
+zero \texttt{native\_decide}, and all $42$ audited headline theorems strictly within
+\texttt{[propext, Classical.choice, Quot.sound]}, we machine-check:
+\begin{enumerate}
+  \item \emph{Tao's Diagonal Slice-Rank Lemma} (\lid{sliceRank\us diag\us eq\us card}): over
+  any field $K$, the diagonal $3$-tensor supported on a finite set $A$ with nonvanishing weights
+  has slice rank exactly $|A|$, proved via a characteristic-free large-support subspace theorem
+  (\lid{exists\us mem\us card\us support\us ge\us finrank}).
+  \item \emph{Ellenberg--Gijswijt / Tao Polynomial Method}
+  (\lid{card\us le\us three\us mul\us monomialCount}): for every odd prime $p \ge 3$, every
+  $n \in \N$, and every $3$-AP-free $A \subseteq \F_p^n$,
+  $|A| \le 3\, m_p(n, \lfloor (p-1)n/3\rfloor)$, linked verbatim to Mathlib's
+  \lid{ThreeAPFree} and \lid{addRothNumber}.
+  \item \emph{Asymptotic Cap-Set and Odd-Prime Constants}: exact Chernoff upper bounds
+  (\lid{monomialCount\us le\us real}), certified rational bounds
+  $|A| \le 3 \cdot 2.75510462^n$ and $|A| \le 3 \cdot 2.755105^n$ (Theorem~A),
+  $|A| \le 3 \cdot 2.756^n$ (Theorem~B), explicit Corollary~5 threshold $N_0 = 6157$ and
+  little-$o$ decay $r_3(\F_3^n) = o(2.756^n)$ (Theorem~C), and exponential saving
+  $|A| \le 3 c_p^n$ with $0 < c_p < p$ for every odd prime $p \ge 3$ (Theorem~D).
+  \item \emph{ATG Lemma~4.3 Triangle-Tensor Bridge and Perturbation Stability}: explicit
+  multilinear restrictions of the $3$-cycle triangle tensor
+  $D_{AB}(3M) \otimes D_{BC}(3M) \otimes D_{CA}(3M)$ from any $3$-AP-free
+  $B \subseteq \{0,\dots,M-1\}$ onto both $D_{ABC}(|B|)$ and (characteristic-freely)
+  $D_{ABC}(M|B|)$, yielding $M \cdot r_3(M) \le \sr(\langle 3M, 3M, 3M\rangle + E) + \sr(E)$
+  for every additive perturbation $E$.
+\end{enumerate}
+We accompany the formalization with algebraic non-vacuity proofs for optimal cap sets in
+$\F_3^n$ ($n=0,\dots,4$, including Pellegrino's $20$-cap in $\F_3^4$), five adversarial
+negative controls (including a $17$-$10$-$6$ weighted AM--GM proof that $2.755$ lies
+strictly below the generating-function optimum $c^* \approx 2.755104613$), and an
+independent exact-arithmetic Python oracle verifying $M = 1,\dots,20$.
+Erd\H{o}s Problem~\#142 remains open; this manuscript has not undergone external peer review.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A subset $A \subseteq \F_3^n$ is a \emph{cap set} if it contains no nontrivial affine line,
+equivalently no three distinct points satisfying $x + y + z = 0$. More generally, for an odd
+prime $p \ge 3$, a subset $A \subseteq \F_p^n$ is \emph{$3$-AP-free} if every solution to
+$x + z = 2y$ in $A$ is trivial ($x = y = z$). The cap-set problem is the finite-field model
+of Erd\H{o}s Problem~\#142~\cite{Erdos1974,BloomErdos142} on the maximum cardinality $r_3(N)$
+of a $3$-AP-free subset of $\{1,\dots,N\}$. While \textbf{Erd\H{o}s Problem~\#142 remains open}
+over the integers (where Kelley--Meka~\cite{KelleyMeka2023} prove
+$r_3(N) \le N\exp(-c(\log N)^{1/12})$ and Behrend-type constructions yield
+$r_3(N) \ge N \cdot 2^{-C\sqrt{\log_2 N}}$), the finite-field cap-set problem witnessed a
+breakthrough in 2016--2017 when Croot--Lev--Pach~\cite{CrootLevPach2017} and
+Ellenberg--Gijswijt~\cite{EllenbergGijswijt2017} established the exponential upper bound
+$|A| \le o(2.756^n)$ in $\F_3^n$ and $|A| \le 3 c_p^n$ ($c_p < p$) in $\F_p^n$.
+Tao~\cite{Tao2016} recast the polynomial method into the clean, symmetric language of
+\emph{slice rank} of $3$-tensors.
+
+In a complementary direction, the classic Salem--Spencer / Behrend diagonalization of the
+matrix multiplication (triangle) tensor $\langle N_1, N_2, N_3\rangle =
+D_{AB}(N_1) \otimes D_{BC}(N_2) \otimes D_{CA}(N_3)$~\cite{Strassen1987,CoppersmithWinograd1990}
+--- recently highlighted as Lemma~4.3 in the December~2026 Arithmetic Tensor Geometry (ATG)
+framework --- converts any $3$-AP-free integer set $B \subseteq \{0,\dots,M-1\}$ into an
+explicit linear restriction embedding a diagonal $3$-tensor into $\langle 3M, 3M, 3M\rangle$.
+Because slice rank is monotone under multilinear restriction, subadditive, and exact on
+diagonal tensors, the same slice-rank kernel both \emph{upper-bounds} finite-field $3$-AP-free
+sets (Ellenberg--Gijswijt) and \emph{lower-bounds} the slice rank of matrix multiplication
+tensors and their low-rank perturbations via integer $3$-AP-free sets (ATG Lemma~4.3).
+
+This work presents a complete, end-to-end, Mathlib-idiomatic Lean~4.35.0 formalization
+unifying both sides of this duality inside a single zero-\texttt{sorry} package
+(\texttt{EllenbergGijswijtMathlib}, $8$ files, $2{,}925$ lines). Prior formalization work
+on the cap-set theorem in Lean~3 by Dahmen--H\"olzl--Lewis~\cite{DahmenHolzlLewis2019}
+proved the asymptotic $o(2.756^n)$ bound in $\F_3^n$; here we formalize the full pipeline
+in Lean~4.35.0 + Mathlib directly against verbatim Mathlib definitions
+(\lid{ThreeAPFree}, \lid{addRothNumber}, \lid{rothNumberNat}, \lid{MvPolynomial},
+\lid{ZMod}, \lid{Module.finrank}, \lid{Asymptotics.IsLittleO}), extend to arbitrary odd
+primes $p \ge 3$ with general exponential saving $c_p < p$, certify the tighter rational
+bound $2.75510462^n$ alongside an explicit threshold $N_0 = 6157$, formalize the ATG
+Lemma~4.3 Behrend-to-triangle-tensor bridge and low-rank perturbation stability, and pair
+every theorem with algebraic non-vacuity witnesses and adversarial negative controls.
+
+\section{Slice Rank and Tao's Diagonal Lemma}\label{sec:slicerank}
+
+All definitions and theorems of this section are formalized over any field $K$ in
+\lid{SliceRank.lean} ($786$ lines, in \pkg).
+
+\begin{definition}[Slices and Slice Rank]
+For types $\alpha,\beta,\gamma$ and a $3$-tensor $T : \alpha \to \beta \to \gamma \to K$,
+we say $S$ is a \emph{mode-$1$ slice} (\lid{IsSlice1}) if $S(x,y,z) = f(x)g(y,z)$ for some
+$f : \alpha \to K$ and $g : \beta \to \gamma \to K$; mode-$2$ (\lid{IsSlice2}) and mode-$3$
+(\lid{IsSlice3}) slices are defined symmetrically, and \lid{IsSlice}\ $S$ holds if $S$ is a
+slice in at least one mode. We define \lid{HasSliceRankLe}\ $T\ r$ to mean $T$ is a sum of
+$r$ slices, \lid{HasSliceDecomp}\ $T\ r_1\ r_2\ r_3$ to mean $T$ splits explicitly into
+$r_1$ mode-$1$, $r_2$ mode-$2$, and $r_3$ mode-$3$ slices, and
+\[
+  \sr(T) \;:=\; \inf\{\, r \in \N \mid \mlid{HasSliceRankLe}\ T\ r \,\}
+  \qquad (\mlid{sliceRank}).
+\]
+\end{definition}
+
+Using \texttt{sInf} on $\N$ avoids carrying \lid{Fintype} instances in the definition of
+\lid{sliceRank}, eliminating typeclass diamond issues across finite subtypes and infinite
+ambient types such as $\N$. Whenever $\alpha$ is finite, every tensor satisfies
+$\sr(T) \le |\alpha|$ (\lid{sliceRank\us le\us card\us left}). We establish the partition
+equivalence (\lid{hasSliceRankLe\us iff\us exists\us hasSliceDecomp}), subadditivity
+(\lid{sliceRank\us add\us le}), negation invariance (\lid{sliceRank\us neg}), exact
+two-sided perturbation stability (\lid{sliceRank\us perturb\us bounds}):
+\[
+  \sr(T + E) \le \sr(T) + \sr(E) \qquad\text{and}\qquad \sr(T) \le \sr(T + E) + \sr(E),
+\]
+and monotonicity under multilinear (Strassen) tensor restriction
+(\lid{sliceRank\us restrict\us le}),
+\[
+  (A \otimes B \otimes C)T(x',y',z') \;=\; \sum_{x,y,z} A_{x',x} B_{y',y} C_{z',z} T(x,y,z),
+\]
+together with pointwise coordinate indicator masking (\lid{sliceRank\us mul\us indicators\us le}).
+
+The linchpin of Tao's diagonal lemma over an \emph{arbitrary} field $K$ (including $\F_2$
+and $\F_3$, where generic linear combinations are unavailable) is the following
+characteristic-free subspace support lemma.
+
+\begin{lemma}[Large-Support Subspace Vector, \lid{exists\us mem\us card\us support\us ge\us finrank}]
+\label{lem:support}
+Let $\iota$ be a finite type, $K$ any field, and $W \le (\iota \to K)$ a $K$-subspace.
+Then there exists $v \in W$ such that $|\{x \in \iota : v(x) \ne 0\}| \ge \dim_K W$.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+By strong induction on $|\iota| - |\operatorname{supp}(v)|$ starting from $v = 0 \in W$:
+if $S = \operatorname{supp}(v)$ satisfies $|S| < \dim_K W$, the coordinate restriction map
+$\pi : W \to (S \to K)$ cannot be injective by \lid{LinearMap.finrank\us le\us finrank\us of\us injective}.
+Hence there exists $0 \ne w \in W$ vanishing identically on $S$. Its support is nonempty and
+disjoint from $S$, so $\operatorname{supp}(v + w) \supsetneq S$ strictly decreases
+$|\iota| - |\operatorname{supp}(v)|$.
+\end{proof}
+
+\begin{theorem}[Tao's Diagonal Slice-Rank Lemma, \lid{sliceRank\us diag\us eq\us card}]
+\label{thm:tao}
+Let $K$ be any field, $A : \mlid{Finset}\ \alpha$, and $c : \alpha \to K$ satisfy
+$c(a) \ne 0$ for all $a \in A$. Define
+$D_{A,c}(x,y,z) := c(x)$ if $x = y = z \in A$ and $0$ otherwise (\lid{diagTensor}). Then
+\[
+  \sr(D_{A,c}) \;=\; |A|.
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The upper bound $\sr(D_{A,c}) \le |A|$ follows immediately by writing $D_{A,c}$ as a sum of
+$|A|$ mode-$1$ slices (\lid{sliceRank\us diag\us le\us card}). For the lower bound, given
+\lid{HasSliceDecomp}\ $D_{A,c}\ r_1\ r_2\ r_3$, define $L_1 : (A \to K) \to (\mlid{Fin}\ r_1 \to K)$
+by $(L_1 v)_i = \sum_{x \in A} v(x) f_1(i, x)$. By rank-nullity via
+\lid{Submodule\fdot finrank\us quotient\us add\us finrank} and \lid{quotKerEquivRange},
+$\dim_K(\ker L_1) \ge |A| - r_1$. Lemma~\ref{lem:support} yields $v \in \ker L_1$ whose
+support $S \subseteq A$ satisfies $|S| \ge |A| - r_1$. Contracting mode~$1$ with $v$ yields the
+diagonal operator $\varphi : (A \to K) \to (A \to K)$ with entries $v(z)c(z)$, which is
+injective on $S$-supported vectors (since $v(z)c(z) \ne 0$ on $S$), so
+$|S| \le \dim_K(\operatorname{range}\varphi)$. Because $v \in \ker L_1$ kills all $r_1$ mode-$1$
+slices, $\varphi$ factors linearly through
+$(\mlid{Fin}\ r_2 \to K) \times (\mlid{Fin}\ r_3 \to K)$, giving
+$\dim_K(\operatorname{range}\varphi) \le r_2 + r_3$ and hence $|A| \le r_1 + r_2 + r_3$.
+\end{proof}
+
+\section{The Ellenberg--Gijswijt Polynomial Method}\label{sec:poly}
+
+In \lid{PolynomialMethod.lean} ($563$ lines), we define \lid{IsThreeAPFree} on
+$\F_p^n = (\mlid{Fin}\ n \to \mlid{ZMod}\ p)$ and \lid{IsCapSet} on $\F_3^n$, proving
+exact equivalences with Mathlib's verbatim \lid{ThreeAPFree}
+(\lid{isThreeAPFree\us iff\us threeAPFree}, \lid{isCapSet\us iff\us isThreeAPFree}, and
+\lid{isCapSet\us iff\us threeAPFree}). For $p, n, d \in \N$, let
+\[
+  m_p(n, d) \;:=\; \bigl|\{\, e : \mlid{Fin}\ n \to \mlid{Fin}\ p \mid \textstyle\sum_{i=0}^{n-1} e_i \le d \,\}\bigr|
+  \qquad (\mlid{monomialCount}).
+\]
+
+Over $\F_p = \mlid{ZMod}\ p$ for any prime $p \ge 3$, we construct the multivariate polynomial
+\[
+  P_{p,n}(x,y,z) \;=\; \prod_{i=0}^{n-1} \bigl(1 - (x_i + z_i - 2 y_i)^{p-1}\bigr)
+  \;\in\; \mlid{MvPolynomial}\ (\mlid{Fin}\ 3 \times \mlid{Fin}\ n)\ (\mlid{ZMod}\ p)
+\]
+(\lid{egMvPolynomial}), show that for $p = 3$ it coincides identically with the cap-set
+polynomial $\prod_i (1 - (x_i + y_i + z_i)^2)$ (\lid{capSetMvPolynomial\us eq\us egMvPolynomial}),
+and prove via Fermat's Little Theorem (\lid{ZMod.pow\us card\us sub\us one\us eq\us one}) that
+its evaluation tensor \lid{egTensor}\ $p\ n$ is the exact indicator of $x + z = 2y$
+(\lid{egTensor\us eq\us indicator}).
+
+Expanding each univariate factor via the iterated binomial theorem (\lid{trinom\us expansion},
+\lid{factor\us expansion}) expresses $1 - (u + w - 2v)^{p-1}$ as a sum over
+$(a, b, c) \in (\mlid{Fin}\ p)^3$ supported exclusively on $a + b + c \le p - 1$; notably,
+no modular exponent reduction $x_i^p = x_i$ is needed because every coordinate degree already
+lies in $\{0,\dots,p-1\}$. Taking the product over $i \in \mlid{Fin}\ n$ via
+\lid{Fintype.prod\us sum}, every nonzero monomial $x^a y^b z^c$ satisfies
+$\sum_i a_i + \sum_i b_i + \sum_i c_i \le (p-1)n$. Setting $d = \lfloor (p-1)n/3 \rfloor$,
+the pigeonhole principle forces at least one of $\sum_i a_i$, $\sum_i b_i$, $\sum_i c_i$ to
+be at most $d$. Grouping into three disjoint buckets and factoring by fiber
+(\lid{Finset.sum\us fiberwise\us of\us maps\us to}) produces an explicit
+$(m_p(n,d), m_p(n,d), m_p(n,d))$-slice decomposition, proving
+$\sr(\mlid{egTensor}\ p\ n) \le 3\, m_p(n, \lfloor(p-1)n/3\rfloor)$ (\lid{sliceRank\us egTensor\us le}).
+
+Masking \lid{egTensor}\ $p\ n$ to $A \times A \times A$ yields $D_{A,1}$ whenever $A$ is
+$3$-AP-free; combining Theorem~\ref{thm:tao} with \lid{sliceRank\us mul\us indicators\us le}
+gives:
+
+\begin{theorem}[Ellenberg--Gijswijt / Tao Slice-Rank Bound, \lid{card\us le\us three\us mul\us monomialCount}]
+\label{thm:eg-poly}
+For every prime $p \ge 3$, every $n \in \N$, and every $3$-AP-free subset
+$A \subseteq \F_p^n$,
+\[
+  |A| \;\le\; 3\, m_p\bigl(n,\, \lfloor (p-1)n / 3 \rfloor\bigr).
+\]
+Consequently, Mathlib's additive Roth number on $\F_p^n$ satisfies
+(\lid{addRothNumber\us univ\us le\us three\us mul\us monomialCount})
+\[
+  \mlid{addRothNumber}(\mlid{Finset.univ}) \;\le\; 3\, m_p\bigl(n,\, \lfloor (p-1)n / 3 \rfloor\bigr).
+\]
+\end{theorem}
+
+\section{Chernoff Bounds and Asymptotic Constants}\label{sec:asymp}
+
+In \lid{AsymptoticBounds.lean} ($402$ lines), we convert
+Theorem~\ref{thm:eg-poly} into explicit exponential upper bounds. For any $x \in (0, 1]$,
+expanding $(\sum_{j=0}^{p-1} x^j)^n = \sum_{e \in \{0,\dots,p-1\}^n} x^{\sum_i e_i}$ and
+retaining only exponents with $\sum_i e_i \le d$ yields the exact Chernoff upper bound
+(\lid{monomialCount\us le\us real}):
+\[
+  m_p(n, d) \;\le\; x^{-d} \Bigl(\sum_{j=0}^{p-1} x^j\Bigr)^n.
+\]
+For $d = \lfloor (p-1)n/3 \rfloor$, we have $3d \le (p-1)n$ and hence $x^{(p-1)n} \le (x^d)^3$.
+Cubing the Chernoff inequality eliminates all fractional exponents
+(\lid{monomialCount\us cube\us le\us real}, \lid{monomialCount\us le\us base\us pow}): whenever
+a rational pair $(x, B)$ with $x \in (0, 1]$ and $B \ge 0$ satisfies the pure polynomial
+inequality
+\begin{equation}\label{eq:cert}
+  \Bigl(\sum_{j=0}^{p-1} x^j\Bigr)^3 \;\le\; B^3 x^{p-1},
+\end{equation}
+we immediately obtain $m_p(n, \lfloor(p-1)n/3\rfloor) \le B^n$ for all $n \in \N$.
+
+At $p = 3$, the unique positive minimizer of $(1 + x + x^2)^3 / x^2$ is
+$x^* = (-1 + \sqrt{33})/8 \approx 0.5930703308$, achieving the Ellenberg--Gijswijt
+constant $c^* = ((1 + x^* + (x^*)^2)^3 / (x^*)^2)^{1/3} \approx 2.755104613023633$.
+Evaluating~\eqref{eq:cert} at $x = 59307/100000$ ($B = 2.75510462$) and $x = 593/1000$
+($B = 2.755105$) via \texttt{norm\_num}, and applying Bernoulli's inequality
+$(1 + \delta)^n \ge 1 + n\delta$ with $\delta = 895 / 2755105$ to absorb the factor of $3$,
+yields our headline asymptotic theorems.
+
+\begin{theorem}[Asymptotic Cap-Set and Odd-Prime Upper Bounds]\label{thm:asymp}
+The following statements are machine-checked in \lid{AsymptoticBounds.lean}:
+\begin{enumerate}
+  \item \emph{Sharp Certified Cap-Set Bounds} (Theorem~A,
+  \lid{capset\us upper\us 275510462} and \lid{capset\us upper\us 2755105}): for all $n \in \N$
+  and every cap set $A \subseteq \F_3^n$,
+  \[
+    |A| \;\le\; 3 \cdot (2.75510462)^n \;\le\; 3 \cdot (2.755105)^n.
+  \]
+  \item \emph{Theorem~B (\lid{capset\us upper\us three\us mul\us 2756})}: for all $n \in \N$
+  and every cap set $A \subseteq \F_3^n$, $|A| \le 3 \cdot 2.756^n$.
+  \item \emph{Ellenberg--Gijswijt Corollary~5 (Theorem~C, \lid{capset\us le\us 2756\us of\us ge},
+  \lid{capset\us eventually\us le\us 2756}, \lid{addRothNumber\us capset\us isLittleO\us 2756})}:
+  for every $n \ge 6157$ and every cap set $A \subseteq \F_3^n$, $|A| \le 2.756^n$;
+  moreover, $r_3(\F_3^n) = o(2.756^n)$ as $n \to \infty$ in Mathlib's
+  \lid{Asymptotics.IsLittleO} over \lid{Filter.atTop}.
+  \item \emph{General Odd-Prime Exponential Saving (Theorem~D,
+  \lid{threeAPFree\us general\us prime\us exp\us saving},
+  \lid{addRothNumber\us general\us prime\us exp\us saving})}: for every odd prime $p \ge 3$,
+  there exists $c_p \in (0, p)$ such that every $3$-AP-free $A \subseteq \F_p^n$ satisfies
+  $|A| \le 3 c_p^n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch of Theorem~D]
+Let $g(x) = (\sum_{j=0}^{p-1} x^j)^3 - p^3 x^{p-1}$. Then $g(1) = 0$ and
+$g'(1) = 3p^2 \cdot \frac{p(p-1)}{2} - p^3(p-1) = \frac{1}{2} p^3(p-1) > 0$.
+By \lid{hasDerivAt\us iff\us isLittleO}, there exists $x \in (0, 1)$ with $g(x) < 0$
+(\lid{exists\us x\us geom\us cube\us lt\us pow}). Setting
+$c_p := ((\sum_{j=0}^{p-1} x^j)^3 / x^{p-1})^{1/3}$ gives $0 < c_p < p$ and certifies~\eqref{eq:cert}.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Exact truncated monomial counts $m_3(n, \lfloor 2n/3 \rfloor)$, Ellenberg--Gijswijt
+bound $3\,m_3$, and known cap-set maxima (left); optimal odd-prime constants $c_p$ and
+ratios $c_p/p$ for $p \in \{3,\dots,19\}$ (right). All entries verified by
+\lid{verify\us oracle.py}.}\label{tab:eg-nums}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & $d$ & $m_3(n,d)$ & $3 m_3$ & Cap max \\
+\midrule
+$0$ & $0$ & $1$ & $3$ & $1$ \\
+$1$ & $0$ & $1$ & $3$ & $2$ \\
+$2$ & $1$ & $3$ & $9$ & $4$ \\
+$3$ & $2$ & $10$ & $30$ & $9$ \\
+$4$ & $2$ & $15$ & $45$ & $20$ \\
+$5$ & $3$ & $51$ & $153$ & $45$ \\
+$6$ & $4$ & $168$ & $504$ & $112$ \\
+$9$ & $6$ & $3{,}061$ & $9{,}183$ & --- \\
+$12$ & $8$ & $57{,}720$ & $173{,}160$ & --- \\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$p$ & $x_{\mathrm{opt}}$ & $c_p$ & $c_p / p$ \\
+\midrule
+$3$ & $0.593070$ & $2.755105$ & $0.918368$ \\
+$5$ & $0.704153$ & $4.461578$ & $0.892316$ \\
+$7$ & $0.767807$ & $6.156205$ & $0.879458$ \\
+$11$ & $0.837767$ & $9.533685$ & $0.866699$ \\
+$13$ & $0.859025$ & $11.219908$ & $0.863070$ \\
+$17$ & $0.888308$ & $14.590117$ & $0.858242$ \\
+$19$ & $0.898819$ & $16.274551$ & $0.856555$ \\
+\multicolumn{4}{@{}c@{}}{\footnotesize (All $c_p < p$ proved by Theorem~D)} \\
+\multicolumn{4}{@{}c@{}}{\footnotesize ($N_{\min} = 3383$; Bernoulli $N_0 = 6157$)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The ATG Lemma~4.3 Triangle-Tensor Bridge and Perturbation Stability}\label{sec:atg}
+
+In \lid{ATGBridge.lean} ($447$ lines), we formalize the $3$-cycle matrix-multiplication
+(triangle) tensor
+\[
+  \langle N_1, N_2, N_3 \rangle\bigl((i,j), (j',k), (k',i')\bigr)
+  \;:=\; \mathbf{1}_{i=i'}\,\mathbf{1}_{j=j'}\,\mathbf{1}_{k=k'}
+  \qquad (\mlid{triangleTensor}),
+\]
+certifying its Kronecker-product factorization
+$D_{CA}(N_1) \otimes D_{AB}(N_2) \otimes D_{BC}(N_3)$ (\lid{triangleTensor\us eq\us kron\us prod})
+and trivial mode-$1$ bound $\sr(\langle N_1, N_2, N_3\rangle) \le N_1 N_2$
+(\lid{sliceRank\us triangleTensor\us le\us left}). For any $M \in \N$ and any subset
+$B \subseteq \{0,\dots,M-1\}$ that is $3$-AP-free in $\N$ (\lid{IsNatThreeAPFree}, shown
+equivalent to Mathlib's \lid{ThreeAPFree} in \lid{isNatThreeAPFree\us iff\us threeAPFree}),
+we construct \emph{two} complementary explicit linear restrictions of
+$T_{3M} := \langle 3M, 3M, 3M \rangle$:
+
+\begin{theorem}[ATG Lemma~4.3: Behrend Diagonalization of the Triangle Tensor]\label{thm:atg}
+Let $K$ be a field, $M \in \N$, and $B \subseteq \{0,\dots,M-1\}$ be $3$-AP-free.
+\begin{enumerate}
+  \item \emph{Exact $3$-AP Indicator Identity (\lid{atg\us behrend\us 3ap\us indicator\us restriction})}:
+  define the explicit summed linear maps
+  \begin{align*}
+    U_s(a, b) &= \mathbf{1}_{a < M \wedge b = a + s}, &
+    V_{s'}(b, c) &= \mathbf{1}_{b < 2M \wedge c = b + s'}, &
+    W_{s''}(c, a) &= \mathbf{1}_{a < M \wedge c = a + 2s''}.
+  \end{align*}
+  Then for all $s, s', s'' < M$,
+  $((U \otimes V \otimes W)T_{3M})(s, s', s'') = M \cdot \mathbf{1}_{s + s' = 2s''}$.
+  \item \emph{Collapsed $D_{ABC}(|B|)$ Restriction (\lid{atg\us lemma\us 4\us 3\us collapsed\us diag\us restriction},
+  \lid{atg\us lemma\us 4\us 3\us card\us le\us sliceRank})}: whenever $(M : K) \ne 0$, scaling
+  $U$ by $M^{-1}$ and masking to $B$ restricts $T_{3M}$ identically to $D_{B, 1} = D_{ABC}(|B|)$,
+  yielding $|B| \le \sr(T_{3M})$.
+  \item \emph{Characteristic-Free Full Product $D_{ABC}(M|B|)$ Restriction
+  (\lid{atg\us lemma\us 4\us 3\us product\us diag\us restriction},
+  \lid{atg\us behrend\us prod\us lower\us bound})}: over \emph{any} field $K$ (including
+  characteristic dividing $M$), the $0/1$ coordinate indicator maps
+  \[
+    (a, s) \mapsto (a, a+s), \qquad
+    (a', s') \mapsto (a'+s', a'+2s'), \qquad
+    (a'', s'') \mapsto (a''+2s'', a'')
+  \]
+  restrict $T_{3M}$ identically to the diagonal tensor $D_{[M]\times B, 1} = D_{ABC}(M|B|)$
+  of size $M|B|$, since the triangle equations force $a = a''$, $a + s = a' + s'$, and
+  $a' + 2s' = a'' + 2s''$, hence $s + s' = 2s''$, hence $s = s' = s''$ and $a = a' = a''$.
+  Consequently,
+  \[
+    M \cdot |B| \;\le\; \sr(T_{3M}) \qquad\text{and}\qquad
+    M \cdot \mlid{rothNumberNat}\ M \;\le\; \sr(T_{3M}).
+  \]
+\end{enumerate}
+\end{theorem}
+
+Combining Theorem~\ref{thm:atg} with two-sided slice-rank perturbation stability
+(\lid{atg\us rank\us perturbation\us stability}:
+$|\sr(T + E) - \sr(T)| \le \sr(E)$) yields an unconditional perturbation-robust lower bound
+for every additive perturbation $E$ of the triangle tensor
+(\lid{atg\us behrend\us perturbed\us lower\us bound},
+\lid{atg\us rothNumberNat\us perturbed\us lower\us bound}):
+\[
+  M \cdot \mlid{rothNumberNat}\ M \;\le\; \sr(T_{3M} + E) + \sr(E).
+\]
+
+\section{Non-Vacuity, Adversarial Controls, Axiom Audit, and Oracle}\label{sec:audit}
+
+\subsection*{Non-vacuity witnesses}
+In \lid{NonVacuity.lean} ($405$ lines), to certify that none of our predicates are vacuously satisfied, we construct optimal cap sets
+in $\F_3^n$ for $n = 0, 1, 2, 3, 4$ of exact sizes $1, 2, 4, 9, 20$
+(\lid{capSet\us small\us nonvacuity}), all verified without \texttt{native\_decide}.
+In particular, Pellegrino's optimal $20$-cap in $\F_3^4$ is realized explicitly as the
+disjoint union
+\[
+  C_4 \;=\; \{(a, b, a^2+b^2, 1)\} \;\cup\; \{(a, b, -(a^2+b^2), 2)\}
+  \;\cup\; \{(0,0,1,0), (0,0,2,0)\}
+\]
+and certified purely algebraically (\lid{capSet4\us isCapSet}) by partitioning triples along
+the fourth coordinate. For the ATG bridge, we verify the optimal Salem--Spencer witness
+$B = \{0, 1, 3, 4\} \subseteq \{0,1,2,3,4\}$ ($|B| = 4 = r_3(5)$), instantiating
+$20 \le \sr(\langle 15, 15, 15\rangle_{\Q})$ (\lid{atg\us nonvacuity\us M5}).
+
+\subsection*{Adversarial negative controls}
+In \lid{AdversarialTests.lean} ($248$ lines), we prove five targeted negative controls verifying that each key hypothesis is essential:
+\begin{enumerate}
+  \item \emph{$3$-AP-containing sets fail all three predicates}: proved in
+  \lid{not\us isCapSet\us univ\us fin1}, \lid{not\us isCapSet\us affineLine2}, and
+  \lid{not\us mathlib\us threeAPFree\us affineLine2}, which also yields the exact
+  dimension-$1$ maximum $r_3(\F_3^1) = 2$ (\lid{addRothNumber\us capset\us one\us eq\us two}).
+  \item \emph{ATG diagonalization fails without $3$-AP-freeness}
+  (\lid{atg\us collapsed\us not\us diagonal\us on\us 3ap}): for $B_{\mathrm{bad}} = \{0,1,2\}$
+  at $M = 3$, the collapsed restriction evaluates to $1 \ne 0$ at the off-diagonal triple
+  $(0, 2, 1)$, disproving equality with $D_{B_{\mathrm{bad}}, 1}$.
+  \item \emph{Tao's nonvanishing hypothesis is necessary}
+  (\lid{sliceRank\us diag\us strictly\us lt\us when\us zero\us weight}): setting one diagonal
+  weight to $0$ on a $2$-element set drops $\sr$ strictly from $2$ to $1$.
+  \item \emph{Perturbation stability is tight}
+  (\lid{sliceRank\us perturbation\us tight}): $T = D_2$, $E = -e_{1,1,1}$ attain exact
+  equality $\sr(T) = 2 = 1 + 1 = \sr(T + E) + \sr(E)$.
+  \item \emph{Generating-function barrier $2.755 < c^*$}
+  (\lid{generating\us func\us strictly\us above\us 2755}): applying $3$-term weighted AM--GM
+  with integer weights $(17, 10, 6)$ (sum $33$, satisfying $10 + 2 \cdot 6 = 22 = \frac{2}{3}\cdot 33$)
+  proves $2.755^3 x^2 < (1 + x + x^2)^3$ for \emph{every} $x > 0$, formally ruling out
+  $2.755^n$ as a direct slice-rank constant.
+\end{enumerate}
+
+\subsection*{Axiom audit and independent Python oracle}
+Table~\ref{tab:modules} summarizes the Lean~4 module inventory. Building
+\lid{VerifyAxioms.lean} audits $42$ headline declarations; every single declaration depends
+strictly on Lean's standard axioms \texttt{[propext, Classical.choice, Quot.sound]} (with
+\lid{triangleTensor\us eq\us kron\us prod} requiring only \texttt{[propext, Quot.sound]}).
+Independently, \lid{verify\us oracle.py} cross-checks DP against brute-force monomial counts,
+all exact rational certificates in \texttt{fractions.Fraction}, $50$-digit optimal constants
+in \texttt{decimal.Decimal}, Pellegrino's $20$-cap, and both ATG Lemma~4.3 embeddings (plus
+the $\{0,1,2\}$ off-diagonal control) for all $M = 1,\dots,20$ (reaching $r_3(20) = 9$ and
+product diagonal size $180$ inside $\langle 60, 60, 60\rangle$).
+
+\begin{table}[ht]
+\centering
+\caption{Modular Lean~4.35.0 + Mathlib library inventory ($8$ files, $2{,}925$ lines,
+$42/42$ audited theorems strictly within \texttt{[propext, Classical.choice, Quot.sound]}).}
+\label{tab:modules}
+\footnotesize
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Module & Lines & Primary Formalized Content \\
+\midrule
+\texttt{SliceRank.lean} & $786$ & Slices, \texttt{sliceRank}, subadditivity, restriction, Tao's lemma \\
+\texttt{PolynomialMethod.lean} & $563$ & \texttt{IsCapSet}/\texttt{ThreeAPFree}, \texttt{egMvPolynomial}, $3 m_p(n,d)$ bound \\
+\texttt{AsymptoticBounds.lean} & $402$ & Chernoff bound, Theorems~A--D ($2.75510462^n$, $o(2.756^n)$, $c_p < p$) \\
+\texttt{ATGBridge.lean} & $447$ & \texttt{triangleTensor}, ATG Lemma~4.3 (collapsed + product), perturbation \\
+\texttt{NonVacuity.lean} & $405$ & Optimal caps $n=0\dots 4$ (Pellegrino $20$-cap), ATG $M=5$ witness \\
+\texttt{AdversarialTests.lean} & $248$ & $5$ negative controls, $r_3(\F_3^1)=2$, $17$-$10$-$6$ AM--GM barrier \\
+\texttt{VerifyAxioms.lean} & $68$ & \texttt{\#print axioms} audit of $42$ headline theorems \\
+\texttt{EllenbergGijswijtMathlib.lean} & $6$ & Library root umbrella import \\
+\midrule
+\textbf{Total} & \textbf{2{,}925} & \textbf{Zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero custom axioms} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verification Boundaries, Limitations, and Reproducibility}\label{sec:limits}
+
+\begin{itemize}
+  \item \emph{Status of Erd\H{o}s Problem~\#142}: Erd\H{o}s Problem~\#142 over $\{1,\dots,N\}$
+  remains completely open. The results formalized here address the finite-field cap-set upper
+  bound in $\F_p^n$ and the slice-rank bridge connecting integer $3$-AP-free sets to triangle
+  tensors; they do not resolve the integer asymptotic gap between Behrend and Kelley--Meka.
+  \item \emph{Peer review and AI disclosure}: This manuscript is an independent AI-assisted
+  research preprint and has \textbf{not} undergone external peer review. Every mathematical
+  claim in Theorems~\ref{thm:tao}--\ref{thm:atg} and Section~\ref{sec:audit} is verified
+  directly by the Lean~4.35.0 kernel against Mathlib~\texttt{v4.35.0}.
+  \item \emph{Reproducibility}: All Lean sources, \lid{AXIOMS.txt}, \lid{verify\us oracle.py},
+  and \lid{oracle\us receipt.json} reside in the isolated project directory and rebuild
+  cleanly via \lid{lake build} on the library and \lid{VerifyAxioms}, followed by
+  \lid{python verify\us oracle.py}.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{BloomErdos142}
+T.~F. Bloom, \emph{Erd\H{o}s Problem \#142}, Erd\H{o}s Problems database,
+\url{https://www.erdosproblems.com/142}.
+
+\bibitem{CoppersmithWinograd1990}
+D.~Coppersmith and S.~Winograd, \emph{Matrix multiplication via arithmetic progressions},
+J. Symbolic Comput. \textbf{9} (1990), no.~3, 251--280.
+
+\bibitem{CrootLevPach2017}
+E.~Croot, V.~F. Lev, and P.~P. Pach, \emph{Progression-free sets in $\Z_4^n$ are
+exponentially small}, Ann. of Math. (2) \textbf{185} (2017), no.~1, 331--337.
+
+\bibitem{DahmenHolzlLewis2019}
+S.~R. Dahmen, J.~H\"olzl, and R.~Y. Lewis, \emph{Formalizing the solution to the cap set
+problem}, Proc. 10th Internat. Conf. on Interactive Theorem Proving (ITP 2019),
+LIPIcs \textbf{141}, 15:1--15:19.
+
+\bibitem{EllenbergGijswijt2017}
+J.~S. Ellenberg and D.~Gijswijt, \emph{On large subsets of $\F_q^n$ with no three-term
+arithmetic progression}, Ann. of Math. (2) \textbf{185} (2017), no.~1, 339--343.
+
+\bibitem{Erdos1974}
+P.~Erd\H{o}s, \emph{Problems and results on combinatorial number theory},
+Journ\'ees Arithm\'etiques de Bordeaux, Ast\'erisque \textbf{24--25} (1975), 295--310.
+
+\bibitem{KelleyMeka2023}
+Z.~Kelley and R.~Meka, \emph{Strong bounds for $3$-progressions},
+Proc. 64th IEEE Symp. Found. Comput. Sci. (FOCS 2023), 933--973.
+
+\bibitem{Strassen1987}
+V.~Strassen, \emph{Relative bilinear complexity and matrix multiplication},
+J. Reine Angew. Math. \textbf{375/376} (1987), 406--443.
+
+\bibitem{Tao2016}
+T.~Tao, \emph{A symmetric formulation of the Croot--Lev--Pach--Ellenberg--Gijswijt
+capset bound}, blog post, May~2016,
+\url{https://terrytao.wordpress.com/2016/05/18/a-symmetric-formulation-of-the-croot-lev-pach-ellenberg-gijswijt-capset-bound/}.
+
+\end{thebibliography}
+
+\end{document}

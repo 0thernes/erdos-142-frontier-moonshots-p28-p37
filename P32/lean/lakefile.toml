@@ -1,0 +1,10 @@
+name = "Point32Reduction"
+version = "1.0.0"
+defaultTargets = ["Point32Reduction"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "Point32Reduction"

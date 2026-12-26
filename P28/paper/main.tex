@@ -1,0 +1,621 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\DeclareRobustCommand{\code}[1]{\ifmmode\text{\texttt{#1}}\else\texttt{#1}\fi}
+\newcommand{\us}{\_\allowbreak{}}
+\newcommand{\dotbrk}{.\allowbreak{}}
+
+\title[Loophole-Free Instantiation of \texorpdfstring{\code{LasserreMask.Expansion}}{LasserreMask.Expansion}]{%
+Direct, Loophole-Free Instantiation of \texorpdfstring{\code{LasserreMask.Expansion}}{LasserreMask.Expansion} Uniformly for All Lasserre Orders}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, WA, USA}
+\email{0\_0@0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+Status: Preprint; \textbf{not externally peer reviewed}.
+\textbf{Erd\H{o}s Problem \#142 remains open.}
+AI-assistance disclosure: Proof engineering, Lean~4 formalization, exact-arithmetic oracle code,
+and manuscript preparation were conducted with AI assistance; every formal theorem was
+independently type-checked by the Lean~4.35.0 kernel and audited for axioms.}
+
+\subjclass[2020]{11B25, 90C22, 68V20}
+\keywords{Erd\H{o}s Problem \#142, Lasserre hierarchy, Sum-of-Squares lower bounds,
+arithmetic progressions, Fourier-mixture moment masking, Lean 4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+In the Erd\H{o}s~\#142 formal atlas, \code{LasserreMask.Expansion} (in \code{Absorption.lean})
+encapsulates an exact integer absorption criterion for proving positive semidefiniteness of a
+masked Boolean Lasserre moment matrix via \code{feasible\us{}of\us{}expansion} and its order-three
+specialization \code{order\us{}three}. Because \code{Expansion} is existential, an already
+nonnegative quadratic form admits the vacuous shortcut $e \equiv 0$, $Q = \mathrm{scale}\cdot \mathrm{value}$,
+which bypasses the intended perturbation-absorption mechanism.
+
+In this paper we discharge \code{LasserreMask\dotbrk{}Expansion}, \code{feasible\us{}of\us{}expansion},
+and \code{order\us{}three} \emph{directly and without loophole}, uniformly for all Lasserre orders
+$r \ge 1$, progression lengths $k \ge 3$, and interval lengths $N \ge 1$, while preserving both
+\code{LasserreUniversalBarrier.lean} and \code{Absorption.lean} byte-for-byte verbatim.
+Specifically, we prove exact rationality of every overlap-panel crossing error and every
+kernel-averaged Fourier--Parseval energy in the dominating-law Fourier mixture of
+\code{UnconditionalLasserre}. We package the integer-cleared expansion into the type-level
+anti-loophole record \code{GenuineExpansionWitness}, enforcing
+$Q = \mathrm{scale}\cdot Q_{\mathrm{unmasked}}$ and
+$e_i = -\mathrm{scale}\cdot D\cdot \mathrm{panelTerm}_i$, and prove a concrete
+non-triviality witness theorem (\code{expansion\us{}nontrivial\us{}errors}) at $r=3, k=3, N=3$
+exhibiting strictly negative crossing-panel errors $e(0,1,2) < 0$, $e(0,2,1) < 0$, and
+$\sum_i e_i < 0$. All theorems are machine-checked in Lean~4.35.0 using strictly the
+standard axioms \code{[propext, Classical.choice, Quot.sound]} with zero \code{sorry}
+and zero \code{native\us{}decide}, and are corroborated by an independent arbitrary-precision
+exact-arithmetic Python oracle with six adversarial tamper tests.
+Erd\H{o}s Problem~\#142 itself remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Anti-Loophole Specification}
+
+\subsection{Background and Scope}
+Erd\H{o}s Problem~\#142 asks for an asymptotic formula for $r_k(N)$, the maximum cardinality
+of a subset of $\{0,1,\dots,N-1\}$ containing no nontrivial $k$-term arithmetic progression ($k$-AP).
+\textbf{Erd\H{o}s Problem~\#142 remains open.} A natural computational question surrounding
+$r_k(N)$ is whether constant-order Sum-of-Squares / Lasserre semidefinite relaxations
+$L_r^+(H_k(N))$ on the $k$-AP hypergraph $H_k(N)$ can certify sublinear density bounds $o(N)$.
+Recent work in the Erd\H{o}s~\#142 formal atlas established two complementary Lean~4 modules:
+\begin{enumerate}[leftmargin=2em]
+  \item \code{LasserreUniversalBarrier.lean} (zero-Mathlib), formalizing the exact integer
+        Boolean moment matrix model \code{FeasibleLasserrePos} with quadratic form
+        \code{quadLasserre} and linear objective \code{sumObjLasserre}.
+  \item \code{Absorption.lean} (zero-Mathlib, depending only on
+        \code{LasserreUniversalBarrier}), which isolates the exact integer Cauchy--Schwarz
+        and absorption criterion \code{LasserreMask\dotbrk{}Expansion} and proves the
+        conditional feasibility theorems
+        \code{LasserreMask\dotbrk{}feasible\us{}of\us{}expansion} and
+        \code{LasserreMask\dotbrk{}order\us{}three}.
+\end{enumerate}
+
+For a finite index list $\code{terms} : \mathrm{List}\;\iota$, nonnegative costs
+$\code{cost} : \iota \to \Z$, overlap exponents $\code{s} : \iota \to \N$, parameter $d \in \Z$,
+and target quadratic value $\mathrm{value} \in \Z$, verbatim \code{Absorption.lean} defines
+\begin{equation}\label{eq:expansion}
+\begin{aligned}
+  &\code{LasserreMask.Expansion}\;\code{terms}\;\code{cost}\;\code{s}\;d\;\mathrm{value} \iff \\
+  &\quad \exists\,\mathrm{scale}, Q \in \Z,\;\exists\,A, B, e : \iota \to \Z \text{ such that }
+  \mathrm{scale} > 0,\; Q \ge 0,\\
+  &\quad \mathrm{scale}\cdot \mathrm{value} = Q + \sum_{i \in \code{terms}} e(i), \quad\text{and}\quad
+  \forall\,i \in \code{terms}:\\
+  &\quad A(i) \ge 0,\; B(i) \ge 0,\; d^{s(i)} A(i) \le Q,\; d^{s(i)+1} B(i) \le Q,\\
+  &\quad e(i)^2 \le \code{cost}(i)^2 A(i) B(i) d^{2 s(i)}.
+\end{aligned}
+\end{equation}
+Whenever $\sum_{i \in \code{terms}} \code{cost}(i) \le C$ with $C > 0$ and $4C^2 \le d$,
+\code{LasserreMask.half\us{}energy} implies $Q \le 2(Q + \sum_i e(i))$ and
+\code{LasserreMask.absorb} yields $\mathrm{value} \ge 0$, independent of $N$.
+
+\subsection{Closing the \texorpdfstring{$e \equiv 0$}{e = 0} Loophole}
+As explicitly warned in the docstring of \code{Absorption.lean} (lines 112--116):
+\begin{quote}\itshape
+``For an already nonnegative value one could trivially take every error to be zero.
+To use it as a proof of positivity, construct the reference form and the error bounds
+independently.''
+\end{quote}
+Indeed, if one merely knows $\mathrm{value} \ge 0$ from an external proof, then setting
+$\mathrm{scale} = 1$, $Q = \mathrm{value}$, and $A \equiv B \equiv e \equiv 0$ satisfies
+\eqref{eq:expansion} vacuously without invoking any error absorption.
+
+To eliminate this loophole at both the type level and the witness level, we introduce a
+bundled structure \code{GenuineExpansionWitness} parameterized by the masked quadratic
+value $\mathrm{value}$, the unmasked reference quadratic value $\mathrm{unmaskedValue}$, and
+the real per-panel crossing error function $\mathrm{expectedError} : \iota \to \R$:
+\begin{itemize}[leftmargin=2em]
+  \item \code{hQ\us{}eq}: $Q = \mathrm{scale}\cdot \mathrm{unmaskedValue}$ (forcing $Q$ to be the
+        exact scaled \emph{unmasked} Fourier-mixture reference form, not the masked form);
+  \item \code{hdecomp}: $\mathrm{scale}\cdot \mathrm{value} = Q + \sum_{i \in \code{terms}} e(i)$;
+  \item \code{he\us{}eq}: $(e(i) : \R) = (\mathrm{scale} : \R)\cdot \mathrm{expectedError}(i)$ for
+        every $i \in \code{terms}$;
+  \item \code{hterm}: all five integer inequalities in \eqref{eq:expansion}, with $A(i)$ and $B(i)$
+        constructed as exact integer-cleared weighted-average Fourier--Parseval energies.
+\end{itemize}
+Every \code{GenuineExpansionWitness} projects directly to verbatim
+\code{LasserreMask\dotbrk{}Expansion} via the projection theorem
+\code{GenuineExpansionWitness\dotbrk{}toExpansion}.
+
+\subsection{Main Results}
+Preserving \code{LasserreUniversalBarrier.lean} and \code{Absorption.lean} byte-for-byte
+verbatim, we establish three headline theorems in Lean~4.35.0.
+
+\begin{theorem}[All-Order Instantiation; \code{lasserreMask\us{}expansion\us{}all\us{}orders}]
+\label{thm:all-orders}
+For every $r \ge 1$, $k \ge 3$, and $N \ge 1$, let $C = C_{\mathrm{const}}(r) \in \Z_{>0}$ and
+$d = 4 C^2$. Let $\code{panelTerms}(r)$ enumerate all overlap triples $(s,m,\ell) \in \N^3$ with
+$s \le r$, $s+m \le r$, and $s+\ell \le r$, with uniform panel cost
+\[
+  \code{panelCost}(r) = U_{\mathrm{const}}(r)\cdot 2^{3r}\cdot (2 A_{\mathrm{const}}(r))\cdot D_{\mathrm{const}}(r)
+\]
+and exponent $\code{panelOverlap}(s,m,\ell) = s$. Then there exist an integer denominator $D > 0$
+and integer moment functions $\mu_{\mathrm{masked}}, \mu_{\mathrm{unmasked}} : \mathrm{List}\;\N \to \Z$
+such that:
+\begin{enumerate}[leftmargin=2em]
+  \item $\sum_{i \in \code{panelTerms}(r)} \code{panelCost}(r) \le C$;
+  \item for every $k$-AP-active integer vector $v$ (satisfying
+        $\code{hasKAP}\;k\;I = \code{true} \Rightarrow v(I)=0$),
+        there exists a \code{GenuineExpansionWitness} linking
+        $\code{quadLasserre}\;r\;N\;\mu_{\mathrm{masked}}\;v$ to the unmasked form
+        $\code{quadLasserre}\;r\;N\;\mu_{\mathrm{unmasked}}\;(\code{active}\;3\;v)$
+        and exact crossing-panel errors, whose projection discharges verbatim
+        \code{LasserreMask\dotbrk{}Expansion};
+  \item passing this expansion into verbatim \code{LasserreMask.feasible\us{}of\us{}expansion} yields
+        \[
+          \code{FeasibleLasserrePos}\;r\;k\;N\;D\;\mu_{\mathrm{masked}}
+          \quad\text{and}\quad
+          16 C^2 \cdot \code{sumObjLasserre}\;N\;\mu_{\mathrm{masked}} = N \cdot (3 D).
+        \]
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Order-Three Specialization; \code{lasserreMask\us{}order\us{}three\us{}instantiated}]
+\label{thm:order-three}
+For every $N \ge 1$, at $r=3$ and $k=3$ with $C = C_{\mathrm{const}}(3)$ and $d = 4C^2$,
+every $3$-AP-active integer vector $v$ satisfies $\code{active}\;3\;v = v$, so
+\code{buildGenuineExpansion} discharges verbatim \code{LasserreMask.order\us{}three} with
+\[
+  Q = \mathrm{scale}\cdot \code{quadLasserre}\;3\;N\;\mu_{\mathrm{unmasked}}\;v
+\]
+literally, yielding
+\begin{align*}
+  &\code{FeasibleLasserrePos}\;3\;3\;N\;D\;\mu_{\mathrm{masked}}, \\
+  &16 C_{\mathrm{const}}(3)^2 \cdot \code{sumObjLasserre}\;N\;\mu_{\mathrm{masked}} = N \cdot (3 D).
+\end{align*}
+\end{theorem}
+
+\begin{theorem}[Anti-Loophole Non-Triviality Witness; \code{expansion\us{}nontrivial\us{}errors}]
+\label{thm:nontrivial}
+At $r=3$, $k=3$, $N=3$, and prime $q=11$, define the $3$-AP-active vector
+$v_{\mathrm{wit}}([0]) = 1$, $v_{\mathrm{wit}}([1,2]) = 1$, and $v_{\mathrm{wit}}(I) = 0$
+otherwise. Let $w$ be the expansion witness produced by \code{buildGenuineExpansion}
+on $v_{\mathrm{wit}}$. Then:
+\begin{enumerate}[leftmargin=2em]
+  \item $w.Q = w.\mathrm{scale}\cdot \code{quadLasserre}\;3\;3\;\mu_{\mathrm{unmasked}}\;v_{\mathrm{wit}}$
+        and
+        \[
+          w.\mathrm{scale}\cdot \code{quadLasserre}\;3\;3\;\mu_{\mathrm{masked}}\;v_{\mathrm{wit}}
+          = w.Q + \sum_{i \in \code{panelTerms}(3)} w.e(i);
+        \]
+  \item $\code{quadLasserre}\;3\;3\;\mu_{\mathrm{masked}}\;v_{\mathrm{wit}}
+         < \code{quadLasserre}\;3\;3\;\mu_{\mathrm{unmasked}}\;v_{\mathrm{wit}}$;
+  \item $\sum_{i \in \code{panelTerms}(3)} w.e(i) < 0$ (in particular, $\sum_i w.e(i) \ne 0$);
+  \item the individual crossing-panel errors satisfy $w.e(0,1,2) < 0$ and $w.e(0,2,1) < 0$.
+\end{enumerate}
+\end{theorem}
+
+\section{Exact Rationality of Overlap Panels and Parseval Energies}
+
+A central technical requirement of \code{LasserreMask\dotbrk{}Expansion} is that every witness
+entry $\mathrm{scale}$, $Q$, $A(i)$, $B(i)$, $e(i)$ be an \emph{exact integer}, whereas the
+harmonic analysis in \code{UnconditionalLasserre} works over $\R$ and $\C$ using additive
+characters $\chi_\lambda(x) = \exp(2\pi i \langle \lambda, x \rangle / q)$ and fourth roots of
+unity $\zeta_4(z) = i^z$. We bridge this gap in \code{RationalPanels.lean} by proving that
+every real quantity entering the expansion is an exact rational number.
+
+\subsection{Multiset Expectation Rationality}
+Let $q$ be a prime, $G = \F_q^n$, and $r \ge 1$. Recall the profile
+$f_{r,t,\zeta,\omega}(v) = \mathrm{gridT}(r,t)\cdot g_{r,\zeta,\omega}(v)$, where
+$\mathrm{gridT}(r,t) = \tfrac{1}{2} + \tfrac{t}{2r} \in \Q$ for $t \in \mathrm{Fin}(r+1)$ and
+\[
+  g_{r,\zeta,\omega}(v) = 1 + \varepsilon_r \sum_{j=0}^{r-1}
+  \bigl(\zeta_4(\zeta_j)\chi_{\omega_j}(v) + \overline{\zeta_4(\zeta_j)}\chi_{-\omega_j}(v)\bigr),
+  \qquad \varepsilon_r = \frac{1}{8r} \in \Q.
+\]
+The expectation operator $\code{expectAll}\;r$ averages uniformly over $t \in \mathrm{Fin}(r+1)$
+and $\zeta \in (\mathrm{Fin}\;4)^r$, and with respect to the rational dominating law
+$\code{domLaw}\;r\;G : G^r \to \Q$ over $\omega \in G^r$.
+
+\begin{lemma}[Arbitrary-Multiplicity Rationality; \code{expectAll\us{}prod\us{}fProfile\us{}rat}]
+For any finite index type $\alpha$ and any map $u : \alpha \to G$ (allowing repeated vertices),
+there exists $y_{\Q} \in \Q$ such that
+\[
+  \code{expectAll}\;r\Bigl((t,\zeta,\omega) \mapsto \prod_{i \in \alpha} f_{r,t,\zeta,\omega}(u(i))\Bigr)
+  = (y_{\Q} : \R).
+\]
+\end{lemma}
+
+\begin{proof}[Proof outline]
+Expanding each factor $g_{r,\zeta,\omega}(u(i))$ over
+$\mathrm{InitSlot}(r) = \mathrm{Option}(\mathrm{Bool}\times \mathrm{Fin}\;r)$
+yields a finite sum over assignments $\varphi : \alpha \to \mathrm{InitSlot}(r)$. For each
+$\varphi$, the $\varepsilon_r$-powers form a rational scalar; the $\zeta$-average factors
+coordinatewise into
+\[
+  \prod_{j=0}^{r-1}\mathbf{1}\bigl[(\mathrm{posCnt}_j + 3\,\mathrm{negCnt}_j) \equiv 0 \pmod 4\bigr] \in \{0,1\};
+\]
+and the $\omega$-average against $\code{domLaw}$ is rational by \code{domLaw\us{}charProd\us{}rat}.
+Multiplying by the rational $t$-average $(r+1)^{-1}\sum_t \mathrm{gridT}(r,t)^{|\alpha|}$
+yields $y_{\Q} \in \Q$.
+\end{proof}
+
+\subsection{Panel Error Rationality}
+For any subset $V \subseteq G$ and any rational vector $a_{\Q} : \mathcal{P}(G) \to \Q$
+(cast to $a : \mathcal{P}(G) \to \R$), the overlap-panel crossing error from
+\code{masked\us{}tuple\us{}expansion} is
+\begin{multline*}
+  \mathrm{panelTerm}_{V,a}(r,s,m,\ell)
+  = \frac{p_r^{-s}}{s!\,m!\,\ell!}\,
+    \code{expectAll}\;r\Biggl(
+      \sum_{h \in V^s} \sum_{x \in V^m} \sum_{y \in V^\ell}
+      \mathbf{1}_{\mathrm{has3AP}(H \cup X \cup Y)}\,
+      b(h,x)b(h,y) \\
+      \times
+      \prod_{i=1}^s f(h_i)\bigl(1 - p_r f(h_i)\bigr)
+      \prod_{j=1}^m f(x_j)
+      \prod_{k=1}^\ell f(y_k)
+    \Biggr).
+\end{multline*}
+Expanding $\prod_{i=1}^s (1 - p_r f(h_i)) = \sum_{T \subseteq \mathrm{Fin}\;s} (-p_r)^{|T|}\prod_{i \in T} f(h_i)$
+expresses each $(h,x,y,T)$ term as a rational scalar times
+$\code{expectAll}\;r(\prod_{u \in \alpha} f(u))$ over the disjoint sum
+$\alpha = (\mathrm{Fin}\;s \oplus T) \oplus (\mathrm{Fin}\;m \oplus \mathrm{Fin}\;\ell)$.
+Hence \code{panelTerm\us{}rat} proves $\mathrm{panelTerm}_{V,a}(r,s,m,\ell) \in \Q$.
+
+\subsection{Parseval Energy Rationality and Genuine Panel Bounds}
+For any kernel specification $\mathrm{spec} \in \mathrm{KernelSpec}(r)$ and $s + k \le r$,
+define the kernel-averaged Fourier--Parseval energy
+\[
+  \mathcal{E}_{V,a}(r,s,k;\mathrm{spec})
+  := \sum_{\omega \in G^r} \code{domLaw}(\omega)\,
+     |G|^{-2r} \sum_{\eta \in G^{2r}} \sum_{h \in V^s}
+     \bigl\| T_{s,k}\bigl(a; h, \mathrm{evalKernel}(\mathrm{spec},\omega,\eta)\bigr) \bigr\|^2.
+\]
+
+\begin{lemma}[Parseval Energy Rationality; \code{parsevalEnergy\us{}rat}]
+For any rational vector $a_{\Q} : \mathcal{P}(G) \to \Q$,
+$\mathcal{E}_{V,a}(r,s,k;\mathrm{spec}) \in \Q$.
+\end{lemma}
+
+\begin{proof}[Proof outline]
+Writing $\|T_{s,k}\|^2 = T_{s,k}\cdot \overline{T_{s,k}}$ and expanding the double sum over
+$x, x' \in V^k$ gives rational coefficients $b_{\Q}(h,x)\,b_{\Q}(h,x')$ multiplying
+\[
+  \code{charProd}\bigl(\mathrm{diffVec}(x,x'),\,\mathrm{evalKernel}(\mathrm{spec},\omega,\eta)\bigr).
+\]
+Averaging over $\eta \in G^{2r}$ via \code{charProd\us{}evalKernel\us{}avg} yields a $\{0,1\}$
+indicator times
+\[
+  \code{charProd}\bigl(\mathrm{initAdj}(\mathrm{spec}.1,\,\mathrm{diffVec}(x,x')),\,\omega\bigr),
+\]
+whose $\code{domLaw}$-expectation over $\omega$ is rational by \code{domLaw\us{}charProd\us{}rat}.
+\end{proof}
+
+\begin{proposition}[Genuine Rational Parseval Energies; \code{panel\us{}genuine\us{}energies}]
+\label{prop:panel-energies}
+Let $q \ne 2$ be prime, $r \ge 1$, $s + m \le r$, $s + \ell \le r$, and let $a_{\Q}$ be
+$3$-AP-active. Define $d = 4 C_{\mathrm{const}}(r)^2$,
+\[
+  Q_{\Q} := \sum_{I,J \in \mathrm{idx}} a_{\Q}(I) a_{\Q}(J)\,\code{rawMoment}_r(I\cup J),
+  \qquad
+  K_{\mathrm{norm}} := U_{\mathrm{const}}(r)\cdot 2^{2r}\cdot 2 A_{\mathrm{const}}(r) D_{\mathrm{const}}(r) \in \Q_{>0}.
+\]
+For each surviving linearly independent subset $S \in \mathrm{surv}$ and initial-slot
+assignments $(\varphi_x, \varphi_y)$ with rational $\ell^1$ weight
+$w(\varphi_x,\varphi_y) = \prod_j \varepsilon_C(\varphi_x(j))\prod_k \varepsilon_C(\varphi_y(k))$,
+assign $(E_{\mathrm{base}}, E_{\mathrm{gain}})$ to the non-gain and singleton-gain sides of
+the first crossing triple $t_0 \in S$ (\code{crossing\us{}has\us{}singleton\us{}side}). Setting
+\begin{align*}
+  A_{\Q} &:= \frac{1}{K_{\mathrm{norm}}} \sum_{S \in \mathrm{surv}} \sum_{\varphi_x,\varphi_y}
+            w(\varphi_x,\varphi_y)\, E_{\mathrm{base}}(S,\varphi_x,\varphi_y), \\
+  B_{\Q} &:= \frac{1}{K_{\mathrm{norm}}} \sum_{S \in \mathrm{surv}} \sum_{\varphi_x,\varphi_y}
+            w(\varphi_x,\varphi_y)\, E_{\mathrm{gain}}(S,\varphi_x,\varphi_y),
+\end{align*}
+and $e_{\Q} := -\mathrm{panelTerm}_{\Q}(r,s,m,\ell)$, we have $A_{\Q}, B_{\Q}, e_{\Q} \in \Q$,
+$A_{\Q} \ge 0$, $B_{\Q} \ge 0$, and
+\[
+  d^s A_{\Q} \le Q_{\Q}, \qquad
+  d^{s+1} B_{\Q} \le Q_{\Q}, \qquad
+  e_{\Q}^2 \le \code{panelCost}(r)^2\, A_{\Q}\, B_{\Q}\, d^{2s}.
+\]
+\end{proposition}
+
+\begin{proof}[Proof outline]
+Because $\|\mathrm{fCoef}_{t,\zeta}(\mathrm{ch})\| \le \varepsilon_C(\mathrm{ch})$ uniformly in
+$(t,\zeta)$ with $\sum_{\mathrm{ch}} \varepsilon_C(\mathrm{ch}) = 5/4 \le 2$, the triangle
+inequality and weighted Cauchy--Schwarz over $(\omega,\eta,h)$ yield, for every $(t,\zeta)$,
+\[
+  \bigl|\mathrm{inner}_{t,\zeta}(s,m,\ell)\bigr|
+  \le 2^r \sum_{S \in \mathrm{surv}} \sum_{\varphi_x,\varphi_y}
+      w(\varphi_x,\varphi_y)\,\sqrt{E_{\mathrm{base}}(S,\varphi_x,\varphi_y)}\,
+      \sqrt{E_{\mathrm{gain}}(S,\varphi_x,\varphi_y)}.
+\]
+The right-hand side is independent of $(t,\zeta)$. Averaging over $(t,\zeta)$, dividing by
+$p_r^s s!m!\ell! \ge d^{-s}$, squaring, and applying finite Cauchy--Schwarz over
+$(S,\varphi_x,\varphi_y)$ gives
+\[
+  e_{\Q}^2
+  \le d^{2s}\cdot 2^{2r}\cdot (K_{\mathrm{norm}} A_{\Q})(K_{\mathrm{norm}} B_{\Q})
+  = (2^r K_{\mathrm{norm}})^2\, A_{\Q}\, B_{\Q}\, d^{2s}
+  = \code{panelCost}(r)^2\, A_{\Q}\, B_{\Q}\, d^{2s}.
+\]
+Meanwhile, \code{lemma\us{}extract\us{}kernel} gives
+$E_{\mathrm{base}} \le 2 A_{\mathrm{const}}(r) D_{\mathrm{const}}(r) p_r^s Q_{\Q}$
+and \code{lemma\us{}gain} gives
+$E_{\mathrm{gain}} \le 2 A_{\mathrm{const}}(r) D_{\mathrm{const}}(r) p_r^{s+1} Q_{\Q}$.
+Since $|\mathrm{surv}| \le U_{\mathrm{const}}(r)$ and
+$\sum_{\varphi_x,\varphi_y} w(\varphi_x,\varphi_y) \le 2^{2r}$,
+summing and dividing by $K_{\mathrm{norm}}$ yields $d^s A_{\Q} \le Q_{\Q}$ and
+$d^{s+1} B_{\Q} \le Q_{\Q}$.
+\end{proof}
+
+\section{Exact Integer Bridge and Proof of the Headline Theorems}
+
+\subsection{No-Wraparound Embedding and Common Denominator Clearing}
+Given $N \ge 1$ and $r \ge 1$, select a prime $q \ge 2N + 3$ (via \code{Nat.exists\us{}infinite\us{}primes})
+and embed $m \in \{0,\dots,N-1\}$ via $\mathrm{emb}_q(m) = (m \bmod q) \in \F_q^1$.
+For any list $U$ with all entries $< N$, any modular $3$-AP $a + c \equiv 2b \pmod q$ satisfies
+$0 \le a+c, 2b < 2N < q$, forcing $a+c = 2b$ in $\N$; hence
+\code{hasKAP\us{}three\us{}iff\us{}has3AP} establishes the exact equivalence
+$\code{hasKAP}\;3\;U = \code{true} \iff \code{has3AP}(\code{listImg}\;q\;U)$.
+Moreover, $\code{listImg}\;q$ induces an exact bijection between the duplicate-free sorted list
+\code{subsetsLe N r} and $\{S \subseteq \mathrm{emb}_q([0,N)) : |S| \le r\}$, with inverse
+$\code{finsetToSortedList}\;q\;N$ and exact union compatibility
+$\code{listImg}\;q\;(\code{unionSorted}\;I\;J) = \code{listImg}\;q\;I \cup \code{listImg}\;q\;J$.
+
+Since $\mathcal{P}(\F_q^1)$ is finite and every rational denominator is positive, the least
+common multiple
+\[
+  D := \code{commonDenom}\;q\;r := \operatorname{lcm}_{S \subseteq \F_q^1}
+       \bigl(\code{rawMoment}_{q,1,r}(S).\mathrm{den}\bigr)
+\]
+satisfies $D > 0$ and clears every unmasked and masked moment simultaneously. We define the
+exact integer moment functions on $\mathrm{List}\;\N$:
+\begin{align*}
+  \mu_{\mathrm{unmasked}}(U) &:=
+    \begin{cases}
+      \bigl(D \cdot \code{rawMoment}_r(\code{listImg}\;q\;U)\bigr).\mathrm{num},
+      & \text{if } (\forall x \in U,\; x < N) \wedge |U| \le 2r, \\
+      0, & \text{otherwise},
+    \end{cases}\\
+  \mu_{\mathrm{masked}}(U) &:=
+    \begin{cases}
+      \bigl(D \cdot \code{rawMoment}_r(\code{listImg}\;q\;U)\bigr).\mathrm{num},
+      & \text{if } (\forall x \in U,\; x < N) \wedge |U| \le 2r \\
+      & \quad \wedge\;\code{hasKAP}\;3\;U = \code{false}, \\
+      0, & \text{otherwise}.
+    \end{cases}
+\end{align*}
+Then $\mu_{\mathrm{masked}}([]) = D$, $\mu_{\mathrm{masked}}(U) \ge 0$ for all $U$,
+$\code{hasKAP}\;k\;U = \code{true} \Rightarrow \mu_{\mathrm{masked}}(U) = 0$ for all $k \ge 3$,
+and for every $i < N$, $16 C_{\mathrm{const}}(r)^2 \mu_{\mathrm{masked}}([i]) = 3 D$.
+
+\subsection{Integer Scale Clearing and Verification of Theorems~\ref{thm:all-orders}--\ref{thm:nontrivial}}
+For any integer test vector $v : \mathrm{List}\;\N \to \Z$, let
+$a_{\Q} := \code{liftVecActive}\;q\;N\;v$, which agrees with $\code{active}\;3\;v$ on
+\code{subsetsLe N r} and vanishes on all $3$-AP sets. Proposition~\ref{prop:panel-energies}
+yields exact rationals $(A_{\Q}(i), B_{\Q}(i), e_{\Q}(i))$ for each $i \in \code{panelTerms}(r)$.
+Taking the least common multiple of denominators across all panels,
+\[
+  \mathrm{scale} := \operatorname{lcm}_{i \in \code{panelTerms}(r)}
+    \operatorname{lcm}\Bigl((D A_{\Q}(i)).\mathrm{den},\;
+    \operatorname{lcm}\bigl((D B_{\Q}(i)).\mathrm{den},\, (D e_{\Q}(i)).\mathrm{den}\bigr)\Bigr) > 0,
+\]
+and setting
+\begin{align*}
+  Q &:= \mathrm{scale}\cdot \code{quadLasserre}\;r\;N\;\mu_{\mathrm{unmasked}}\;(\code{active}\;3\;v), \\
+  \bigl(A(i), B(i), e(i)\bigr) &:= \bigl(\mathrm{scale}\cdot D\cdot A_{\Q}(i),\;
+    \mathrm{scale}\cdot D\cdot B_{\Q}(i),\; \mathrm{scale}\cdot D\cdot e_{\Q}(i)\bigr) \in \Z^3,
+\end{align*}
+clears all remaining denominators exactly. Because
+$|\code{panelTerms}(r)| = \sum_{s=0}^r (r+1-s)^2 \le (r+1)^3$, we have
+\[
+  \sum_{i \in \code{panelTerms}(r)} \code{panelCost}(r)
+  \le (r+1)^3 \code{panelCost}(r)
+  = C_{\mathrm{const}}(r).
+\]
+Applying \code{quad\us{}diff\us{}eq\us{}sum\us{}panelTerms} proves
+$\mathrm{scale}\cdot \code{quadLasserre}\;r\;N\;\mu_{\mathrm{masked}}\;v = Q + \sum_i e(i)$,
+completing \code{buildGenuineExpansion}. Passing its projection into
+\code{LasserreMask\dotbrk{}feasible\us{}of\us{}expansion} and
+\code{LasserreMask\dotbrk{}order\us{}three} (both verbatim) proves
+Theorems~\ref{thm:all-orders} and~\ref{thm:order-three}.
+
+Finally, for Theorem~\ref{thm:nontrivial} ($r=3, k=3, N=3, q=11$,
+$v_{\mathrm{wit}}([0]) = v_{\mathrm{wit}}([1,2]) = 1$):
+$v_{\mathrm{wit}}$ is $3$-AP-active and nonnegative, while $[0] \cup [1,2] = [0,1,2]$ is a $3$-AP.
+Since $f_{3,t,\zeta,\omega}(v) \ge \tfrac{3}{8} > \tfrac{1}{4}$ pointwise, every unmasked moment
+is strictly positive (\code{rawMoment\us{}pos}), whence
+\[
+  \code{quadLasserre}\;3\;3\;\mu_{\mathrm{masked}}\;v_{\mathrm{wit}}
+  < \code{quadLasserre}\;3\;3\;\mu_{\mathrm{unmasked}}\;v_{\mathrm{wit}}
+\]
+and $\sum_i w.e(i) < 0$. Furthermore, in panels $(0,1,2)$ and $(0,2,1)$ every summand is
+nonnegative and the single tuple $(h=\emptyset, x=(0), y=(1,2))$ (resp.\
+$(h=\emptyset, x=(1,2), y=(0))$) contributes at least $p_3^3 (1/4)^3 > 0$, proving
+$\mathrm{panelTerm}(0,1,2) > 0$ and $\mathrm{panelTerm}(0,2,1) > 0$, and hence
+$w.e(0,1,2) < 0$ and $w.e(0,2,1) < 0$ via \code{w.he\us{}eq}.
+
+\section{Uniform Constants, Kernel Audit, and Exact-Arithmetic Oracle}
+
+\subsection{Explicit Uniform Constants}
+Table~\ref{tab:constants} lists the exact uniform parameters for $r \in \{1,2,3,4\}$.
+In every order, $|\code{panelTerms}(r)| = \frac{(r+1)(r+2)(2r+3)}{6}$ fits strictly inside the
+budget cap $(r+1)^3$, leaving the budget bound $\sum_i \code{panelCost}(r) \le C_{\mathrm{const}}(r)$
+completely independent of $N$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact uniform constants and panel budgets for orders $r = 1, 2, 3, 4$.}
+\label{tab:constants}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$r$ & $B_{\mathrm{const}}(r)$ & $L_{\mathrm{const}}(r)$ & $|\code{panelTerms}(r)|$ & $(r+1)^3$ & Budget ratio & $\lceil \log_{10} C_{\mathrm{const}}(r)\rceil$ \\
+\midrule
+1 &   8 &      8 &  5 &   8 &  $5/8$    & 11 digits \\
+2 &  64 &    192 & 14 &  27 & $14/27$   & 31 digits \\
+3 & 216 &   6912 & 30 &  64 & $30/64$   & 54 digits \\
+4 & 512 & 327680 & 55 & 125 & $55/125$  & 81 digits \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For $r = 3$ (Theorem~\ref{thm:order-three}), the exact 54-digit uniform constant is
+\[
+  C_{\mathrm{const}}(3) = 859205385313071159008391261693202559294436770146418688,
+\]
+with $\code{panelCost}(3) = C_{\mathrm{const}}(3)/64$ and $30$ overlap panels, giving
+$16 C_{\mathrm{const}}(3)^2 \le 6^{252}$.
+
+\subsection{Lean~4.35.0 Formal Verification and Axiom Audit}
+The project compiles cleanly under Lean~4.35.0 and Mathlib~v4.35.0 with
+\code{autoImplicit = false} and \code{relaxedAutoImplicit = false}.
+Both upstream atlas files are preserved byte-for-byte verbatim:
+\begin{itemize}[leftmargin=2em]
+  \item \code{LasserreUniversalBarrier.lean} SHA-256:\\
+        {\footnotesize\texttt{CC5D3DA08B6FB2EC380E3B9CE7C5D72C39C95ACD4E057F977AFC8891DFB3DC5B}}
+  \item \code{Absorption.lean} SHA-256:\\
+        {\footnotesize\texttt{7159C246673384D16BA5F3D5ABD6C80E2F796EC25DA87C5C1D505EF101BAD2E8}}
+\end{itemize}
+Running \code{lake env lean VerifyAxioms.lean} confirms zero \code{sorryAx}, zero
+\code{Lean.ofReduceBool} (\code{native\us{}decide}), and zero custom axioms across all ten audited
+declarations (Table~\ref{tab:axioms}).
+
+\begin{table}[ht]
+\centering
+\caption{Lean~4.35.0 kernel axiom audit (\code{VerifyAxioms.lean}).}
+\label{tab:axioms}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Declaration & Module & Kernel Axioms \\
+\midrule
+\texttt{expectAll\_prod\_fProfile\_rat}          & \texttt{RationalPanels} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{panelTerm\_rat}                          & \texttt{RationalPanels} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{parsevalEnergy\_rat}                     & \texttt{RationalPanels} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{panel\_genuine\_energies}                & \texttt{RationalPanels} & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{buildGenuineExpansion}                   & \texttt{Main}           & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{lasserreMask\_expansion\_all\_orders}    & \texttt{Main}           & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{lasserreMask\_order\_three\_instantiated}& \texttt{Main}           & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{expansion\_nontrivial\_errors}           & \texttt{Main}           & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{LasserreMask.feasible\_of\_expansion}    & \texttt{Absorption}     & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{LasserreMask.order\_three}               & \texttt{Absorption}     & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Independent Exact-Arithmetic Python Oracle and Negative Tamper Tests}
+To provide an independent computational sanity check outside the Lean kernel, we implemented
+\code{verify\us{}expansion\us{}oracle.py} using strictly exact Python \code{int} and
+\code{fractions.Fraction} arithmetic (zero floating-point checks; arbitrary-precision
+\code{decimal.Decimal} used solely for diagnostic display). Four suites pass cleanly:
+\begin{enumerate}[leftmargin=2em]
+  \item \emph{Suite~1 (Constants \& Budgets)}: Exact integer verification of all constants,
+        panel budgets, and $16 C_{\mathrm{const}}(r)^2 \le (2r)^{84r}$ for $r=1,2,3,4$.
+  \item \emph{Suite~2 (Exact Dominating Law)}: Full enumeration of all $192$ stochastic kernels
+        in $\mathrm{KernelSpec}(1)$ on $\Z/3\Z$, yielding
+        $\code{domLaw} = \bigl(\frac{42293}{124416}, \frac{82123}{248832}, \frac{82123}{248832}\bigr)$
+        and verifying \code{domDist\us{}push\us{}le} pointwise with maximum pushforward ratio
+        $124416/42293 \approx 2.942 \le 2 A_{\mathrm{const}}(1) = 486$.
+  \item \emph{Suite~3 (Exact Integer \code{Expansion} Certificates)}: 24 concrete $(r, N, v)$
+        instances across $r \in \{2, 3\}$, $N \in \{3, 4, 5, 6\}$, and three $3$-AP-active test
+        vectors (\code{witVec}, \code{signed\us{}dense}, \code{ones\us{}le2}), confirming exact
+        normalization, $3$-AP vanishing, objective identity $16C^2 \sum_{i<N} \mu([i]) = 3ND$,
+        exact panel sum $Q_{\mathrm{unmasked}} - Q_{\mathrm{masked}} = \sum \mathrm{panelTerm}$,
+        all five integer \code{Expansion} inequalities, \code{half\us{}energy}, and non-triviality
+        (Table~\ref{tab:oracle}).
+  \item \emph{Suite~4 (Six Adversarial Tamper Tests)}: Deterministically rejects
+        (T1) dropping the budget constraint (\code{Absorption.lean} negative counterexample),
+        (T2) corrupting a single error entry $e(0,1,2) \mapsto e(0,1,2)+1$,
+        (T3) shrinking $A(0,1,2)$ to $0$,
+        (T4) inflating $B(0,1,2)$ by $+1$ above $Q/d^{s+1}$,
+        (T5) attempting the $e \equiv 0$ loophole ($Q := \mathrm{scale}\cdot Q_{\mathrm{masked}}$),
+        and (T6) violating $3$-AP vanishing ($\mu([0,1,2]) = 1$).
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Selected exact integer \code{Expansion} oracle results (Suite~3; 24/24 passed).}
+\label{tab:oracle}
+\small
+\begin{tabular}{@{}rrrlrrrc@{}}
+\toprule
+$r$ & $N$ & $q$ & Test Vector & Rows & Nonzero Panels & $\mathrm{sgn}(\sum e)$ & $(Q_{\mathrm{unm}}-Q_{\mathrm{mask}})/Q_{\mathrm{unm}}$ \\
+\midrule
+2 & 3 & 11 & \code{witVec}        &  7 &  2 & $-1$ & $+4.188 \times 10^{-123}$ \\
+2 & 3 & 11 & \code{signed\_dense} &  7 &  4 & $+1$ & $-3.467 \times 10^{-183}$ \\
+2 & 6 & 17 & \code{ones\_le2}     & 22 &  4 & $-1$ & $+6.240 \times 10^{-183}$ \\
+3 & 3 & 11 & \code{witVec}        &  8 &  2 & $-1$ & $+1.529 \times 10^{-217}$ \\
+3 & 4 & 11 & \code{signed\_dense} & 15 & 13 & $-1$ & $+1.942 \times 10^{-325}$ \\
+3 & 6 & 17 & \code{signed\_dense} & 42 & 13 & $+1$ & $-1.553 \times 10^{-324}$ \\
+3 & 6 & 17 & \code{ones\_le2}     & 42 &  4 & $-1$ & $+1.398 \times 10^{-324}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Verification Boundaries and Open Problems}
+
+We explicitly separate what is kernel-certified from what remains open:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Kernel-certified}: Theorems~\ref{thm:all-orders}, \ref{thm:order-three}, and
+        \ref{thm:nontrivial} are machine-checked in Lean~4.35.0 against verbatim
+        \code{LasserreUniversalBarrier.lean} and \code{Absorption.lean}, establishing genuine
+        non-loophole instantiation of \code{LasserreMask.Expansion} for all $r \ge 1, k \ge 3, N \ge 1$
+        using the full dominating-law Fourier mixture $\code{domLaw}$.
+  \item \emph{Oracle boundary}: In \code{verify\us{}expansion\us{}oracle.py}, Suite~2 computes the
+        exact full $\code{domLaw}$ on $\Z/3\Z$ at $r=1$ ($192$ kernels), whereas Suite~3 evaluates
+        exact $r \in \{2,3\}$ Fourier-mixture moments under the uniform frequency law
+        (\code{iterDist 0}) so that exact arbitrary-precision checks over $N \in \{3,4,5,6\}$
+        terminate in under one second; the full $\code{domLaw}$ at $r \ge 2$ has
+        $|\mathrm{KernelSpec}(2)| > 10^7$ and is verified algebraically by the Lean kernel rather
+        than brute-force enumerated.
+  \item \emph{Quantitative constants}: Although $C_{\mathrm{const}}(r)$ is completely uniform in $N$,
+        it is quantitatively huge ($54$ digits at $r=3$). Optimizing the Fourier-mixture and
+        dominating-law constants (and sharpening the $k \ge 4$ mask beyond $3$-AP vanishing)
+        remains an interesting direction for future work.
+  \item \emph{Erd\H{o}s Problem~\#142}: These results characterize the limitations of constant-order
+        Lasserre relaxations $L_r^+(H_k(N))$ and do \emph{not} resolve Erd\H{o}s Problem~\#142,
+        which remains open.
+\end{itemize}
+
+\begin{thebibliography}{9}
+
+\bibitem{DonahueAtlas}
+A.~S.~Donahue,
+\emph{Erd\H{o}s~\#142 Formal Atlas: LasserreUniversalBarrier, Absorption,
+and UnconditionalLasserre},
+Lean~4 formalization archive, 2026 (unreviewed preprint).
+
+\bibitem{Lasserre2001}
+J.~B.~Lasserre,
+\emph{Global optimization with polynomials and the problem of moments},
+SIAM J.\ Optim.\ \textbf{11} (2001), no.~3, 796--817.
+
+\bibitem{Szemeredi1975}
+E.~Szemer\'edi,
+\emph{On sets of integers containing no $k$ elements in arithmetic progression},
+Acta Arith.\ \textbf{27} (1975), 199--245.
+
+\end{thebibliography}
+
+\end{document}

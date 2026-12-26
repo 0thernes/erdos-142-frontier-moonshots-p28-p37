@@ -1,0 +1,1006 @@
+{
+  "oracle": "verify_expansion_oracle.py",
+  "arithmetic": "exact_int_and_Fraction_zero_floats",
+  "suite_1_constants": {
+    "r=1": {
+      "num_panels": 5,
+      "r_plus_1_cubed": 8,
+      "C_const_digits": 11,
+      "budget_ratio": "5/8",
+      "sixteen_C_sq_le_pow": true
+    },
+    "r=2": {
+      "num_panels": 14,
+      "r_plus_1_cubed": 27,
+      "C_const_digits": 31,
+      "budget_ratio": "14/27",
+      "sixteen_C_sq_le_pow": true
+    },
+    "r=3": {
+      "num_panels": 30,
+      "r_plus_1_cubed": 64,
+      "C_const_digits": 54,
+      "budget_ratio": "30/64",
+      "sixteen_C_sq_le_pow": true
+    },
+    "r=4": {
+      "num_panels": 55,
+      "r_plus_1_cubed": 125,
+      "C_const_digits": 81,
+      "budget_ratio": "55/125",
+      "sixteen_C_sq_le_pow": true
+    }
+  },
+  "suite_2_domLaw_exact": {
+    "q": 3,
+    "r": 1,
+    "num_kernels": 192,
+    "dom_law": [
+      "42293/124416",
+      "82123/248832",
+      "82123/248832"
+    ],
+    "max_pushforward_ratio": "124416/42293",
+    "domDist_push_le_all_passed": true
+  },
+  "suite_3_expansion_certificates": {
+    "instances": [
+      {
+        "r": 2,
+        "N": 3,
+        "q": 11,
+        "vector": "witVec",
+        "num_rows": 7,
+        "num_panels": 14,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "4.188e-123"
+      },
+      {
+        "r": 2,
+        "N": 3,
+        "q": 11,
+        "vector": "signed_dense",
+        "num_rows": 7,
+        "num_panels": 14,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": 1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "-3.467e-183"
+      },
+      {
+        "r": 2,
+        "N": 3,
+        "q": 11,
+        "vector": "ones_le2",
+        "num_rows": 7,
+        "num_panels": 14,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "1.040e-183"
+      },
+      {
+        "r": 2,
+        "N": 4,
+        "q": 11,
+        "vector": "witVec",
+        "num_rows": 11,
+        "num_panels": 14,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "4.188e-123"
+      },
+      {
+        "r": 2,
+        "N": 4,
+        "q": 11,
+        "vector": "signed_dense",
+        "num_rows": 11,
+        "num_panels": 14,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "8.666e-184"
+      },
+      {
+        "r": 2,
+        "N": 4,
+        "q": 11,
+        "vector": "ones_le2",
+        "num_rows": 11,
+        "num_panels": 14,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "2.080e-183"
+      },
+      {
+        "r": 2,
+        "N": 5,
+        "q": 13,
+        "vector": "witVec",
+        "num_rows": 16,
+        "num_panels": 14,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "4.188e-123"
+      },
+      {
+        "r": 2,
+        "N": 5,
+        "q": 13,
+        "vector": "signed_dense",
+        "num_rows": 16,
+        "num_panels": 14,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": 1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "-3.120e-183"
+      },
+      {
+        "r": 2,
+        "N": 5,
+        "q": 13,
+        "vector": "ones_le2",
+        "num_rows": 16,
+        "num_panels": 14,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "4.160e-183"
+      },
+      {
+        "r": 2,
+        "N": 6,
+        "q": 17,
+        "vector": "witVec",
+        "num_rows": 22,
+        "num_panels": 14,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "4.188e-123"
+      },
+      {
+        "r": 2,
+        "N": 6,
+        "q": 17,
+        "vector": "signed_dense",
+        "num_rows": 22,
+        "num_panels": 14,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": 1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "-6.933e-183"
+      },
+      {
+        "r": 2,
+        "N": 6,
+        "q": 17,
+        "vector": "ones_le2",
+        "num_rows": 22,
+        "num_panels": 14,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "6.240e-183"
+      },
+      {
+        "r": 3,
+        "N": 3,
+        "q": 11,
+        "vector": "witVec",
+        "num_rows": 8,
+        "num_panels": 30,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "1.529e-217"
+      },
+      {
+        "r": 3,
+        "N": 3,
+        "q": 11,
+        "vector": "signed_dense",
+        "num_rows": 8,
+        "num_panels": 30,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": 1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "-7.767e-325"
+      },
+      {
+        "r": 3,
+        "N": 3,
+        "q": 11,
+        "vector": "ones_le2",
+        "num_rows": 8,
+        "num_panels": 30,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "2.330e-325"
+      },
+      {
+        "r": 3,
+        "N": 4,
+        "q": 11,
+        "vector": "witVec",
+        "num_rows": 15,
+        "num_panels": 30,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "1.529e-217"
+      },
+      {
+        "r": 3,
+        "N": 4,
+        "q": 11,
+        "vector": "signed_dense",
+        "num_rows": 15,
+        "num_panels": 30,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            3,
+            1
+          ],
+          [
+            0,
+            3,
+            2
+          ],
+          [
+            0,
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "1.942e-325"
+      },
+      {
+        "r": 3,
+        "N": 4,
+        "q": 11,
+        "vector": "ones_le2",
+        "num_rows": 15,
+        "num_panels": 30,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "4.660e-325"
+      },
+      {
+        "r": 3,
+        "N": 5,
+        "q": 13,
+        "vector": "witVec",
+        "num_rows": 26,
+        "num_panels": 30,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "1.529e-217"
+      },
+      {
+        "r": 3,
+        "N": 5,
+        "q": 13,
+        "vector": "signed_dense",
+        "num_rows": 26,
+        "num_panels": 30,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            3,
+            1
+          ],
+          [
+            0,
+            3,
+            2
+          ],
+          [
+            0,
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": 1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "-6.991e-325"
+      },
+      {
+        "r": 3,
+        "N": 5,
+        "q": 13,
+        "vector": "ones_le2",
+        "num_rows": 26,
+        "num_panels": 30,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "9.321e-325"
+      },
+      {
+        "r": 3,
+        "N": 6,
+        "q": 17,
+        "vector": "witVec",
+        "num_rows": 42,
+        "num_panels": 30,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "1.529e-217"
+      },
+      {
+        "r": 3,
+        "N": 6,
+        "q": 17,
+        "vector": "signed_dense",
+        "num_rows": 42,
+        "num_panels": 30,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            1,
+            3
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            0,
+            2,
+            3
+          ],
+          [
+            0,
+            3,
+            1
+          ],
+          [
+            0,
+            3,
+            2
+          ],
+          [
+            0,
+            3,
+            3
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            1
+          ],
+          [
+            1,
+            2,
+            2
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": 1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "-1.553e-324"
+      },
+      {
+        "r": 3,
+        "N": 6,
+        "q": 17,
+        "vector": "ones_le2",
+        "num_rows": 42,
+        "num_panels": 30,
+        "nonzero_error_panels": [
+          [
+            0,
+            1,
+            2
+          ],
+          [
+            0,
+            2,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "sum_e_nonzero": true,
+        "sum_e_sign": -1,
+        "half_energy_holds": true,
+        "objective_exact": true,
+        "expansion_verified": true,
+        "retention_diff_order": "1.398e-324"
+      }
+    ],
+    "total_verified": 24
+  },
+  "suite_4_negative_tamper_tests": {
+    "tamper_tests": [
+      {
+        "test": "T1_budget_drop_negative_form",
+        "rejected": true,
+        "reason": "Budget exceeded: sum cost > C"
+      },
+      {
+        "test": "T2_corrupt_single_error",
+        "rejected": true,
+        "reason": "Decomposition mismatch: scale * value != Q + sum e"
+      },
+      {
+        "test": "T3_shrink_energy_A",
+        "rejected": true,
+        "reason": "Error square bound failed at panel (0, 1, 2)"
+      },
+      {
+        "test": "T4_inflate_energy_B",
+        "rejected": true,
+        "reason": "d^(s+1) * B > Q at panel (0, 1, 2)"
+      },
+      {
+        "test": "T5_e_eq_zero_loophole",
+        "rejected": true,
+        "reason": "Anti-loophole violation: Q != scale * unmasked_value"
+      },
+      {
+        "test": "T6_violate_3AP_vanishing",
+        "rejected": true,
+        "reason": "mu([0,1,2]) = 1 != 0"
+      }
+    ],
+    "all_rejected": true
+  },
+  "overall_status": "ALL_PASSED"
+}

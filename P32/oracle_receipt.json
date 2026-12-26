@@ -1,0 +1,263 @@
+{
+  "status": "ALL_PASSED",
+  "reflection_core_exhaustion": {
+    "K20_axis212": {
+      "nodes_cpp_orig": 715958634,
+      "nodes_fast_rust": 756094006,
+      "cores": 15038,
+      "placements": 30846,
+      "max_len": 42,
+      "rust_exact_match": true,
+      "k17_pos_ctrl_checked_ext": 603
+    },
+    "K20_axis213": {
+      "nodes_cpp_orig": 696418606,
+      "nodes_fast_rust": 743779113,
+      "cores": 34527,
+      "placements": 61101,
+      "max_len": 42,
+      "rust_exact_match": true,
+      "k17_pos_ctrl_checked_ext": 1761
+    },
+    "K19_axis212": {
+      "nodes": 2168768119,
+      "cores": 2668996,
+      "placements": 6015767,
+      "max_len": 42,
+      "time_s": 11.486
+    },
+    "K19_axis213": {
+      "nodes": 2159297683,
+      "cores": 4777056,
+      "placements": 9672305,
+      "max_len": 42,
+      "time_s": 11.344
+    },
+    "K18_axis212": {
+      "nodes": 7537522160,
+      "cores": 161682675,
+      "placements": 409035175,
+      "max_len": 42,
+      "ge43": 0,
+      "ge44": 0,
+      "time_fast_s": 49.529,
+      "time_inc_s": 31.418
+    },
+    "K18_axis213": {
+      "nodes": 7716235835,
+      "cores": 230751528,
+      "placements": 542912701,
+      "max_len": 42,
+      "ge43": 0,
+      "ge44": 0,
+      "time_fast_s": 60.81
+    },
+    "K17_axis212": {
+      "nodes": 34992168518,
+      "cores": 3868337106,
+      "placements": 11028674491,
+      "checked_ext": 11061433,
+      "ge43": 0,
+      "ge44": 0,
+      "time_s": 96.32
+    },
+    "K17_axis213": {
+      "nodes": 36192914250,
+      "cores": 4571988637,
+      "placements": 12445463368,
+      "checked_ext": 16952257,
+      "ge43": 0,
+      "ge44": 0,
+      "time_s": 101.385
+    },
+    "total_K17_placements": 23474137859,
+    "total_K17_cores": 8440325743,
+    "total_K17_nodes": 71185082768
+  },
+  "tabu_sa_24core": {
+    "steps": 87135293,
+    "restarts": 1328,
+    "time_s": 30.04,
+    "target_K": 44,
+    "min_conflicts": 2
+  },
+  "witness_checks": {
+    "K20_axis212": {
+      "len": 42,
+      "free3": true,
+      "max_pairs": 21,
+      "best_axis_1based": 212
+    },
+    "K20_axis213": {
+      "len": 42,
+      "free3": true,
+      "max_pairs": 21,
+      "best_axis_1based": 213
+    },
+    "K19_axis212": {
+      "len": 42,
+      "free3": true,
+      "max_pairs": 21,
+      "best_axis_1based": 212
+    },
+    "K19_axis213": {
+      "len": 42,
+      "free3": true,
+      "max_pairs": 21,
+      "best_axis_1based": 213
+    },
+    "K18_axis212": {
+      "len": 42,
+      "free3": true,
+      "max_pairs": 21,
+      "best_axis_1based": 212
+    },
+    "K18_axis213": {
+      "len": 42,
+      "free3": true,
+      "max_pairs": 21,
+      "best_axis_1based": 213
+    }
+  },
+  "known_43_set_check": {
+    "source": "N212_K43_witness.json",
+    "len": 43,
+    "min": 3,
+    "max": 211,
+    "free3": true,
+    "max_pairs": 11,
+    "best_axis": 79
+  },
+  "sat_lrat_cake_lpr": [
+    {
+      "tag": "r3_41_le_16",
+      "N": 41,
+      "K": 17,
+      "nvars": 738,
+      "nclauses": 3180,
+      "status": "UNSAT",
+      "solve_s": 5.201,
+      "lrat_bytes": 11946,
+      "cake_lpr_verified": true,
+      "cake_s": 0.243,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_50_le_16",
+      "N": 50,
+      "K": 17,
+      "nvars": 900,
+      "nclauses": 4001,
+      "status": "UNSAT",
+      "solve_s": 0.225,
+      "lrat_bytes": 591718,
+      "cake_lpr_verified": true,
+      "cake_s": 0.25,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_60_le_19",
+      "N": 60,
+      "K": 20,
+      "nvars": 1260,
+      "nclauses": 5672,
+      "status": "UNSAT",
+      "solve_s": 0.263,
+      "lrat_bytes": 1118776,
+      "cake_lpr_verified": true,
+      "cake_s": 0.276,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_70_le_20",
+      "N": 70,
+      "K": 21,
+      "nvars": 1540,
+      "nclauses": 7079,
+      "status": "UNSAT",
+      "solve_s": 2.326,
+      "lrat_bytes": 17464846,
+      "cake_lpr_verified": true,
+      "cake_s": 1.92,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_81_le_22",
+      "N": 81,
+      "K": 23,
+      "nvars": 1944,
+      "nclauses": 9066,
+      "status": "UNSAT",
+      "solve_s": 11.289,
+      "lrat_bytes": 77487711,
+      "cake_lpr_verified": true,
+      "cake_s": 8.375,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_90_le_24",
+      "N": 90,
+      "K": 25,
+      "nvars": 2340,
+      "nclauses": 10997,
+      "status": "UNSAT",
+      "solve_s": 31.101,
+      "lrat_bytes": 198939242,
+      "cake_lpr_verified": true,
+      "cake_s": 18.847,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_100_le_27",
+      "N": 100,
+      "K": 28,
+      "nvars": 2900,
+      "nclauses": 13668,
+      "status": "UNSAT",
+      "solve_s": 0.219,
+      "lrat_bytes": 37748,
+      "cake_lpr_verified": true,
+      "cake_s": 0.239,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_212_cube_q1_eq18_full",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "UNSAT",
+      "solve_s": 0.787,
+      "lrat_bytes": 5340029,
+      "cake_lpr_verified": true,
+      "cake_s": 0.751,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_212_cube_p41_eq16",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "UNSAT",
+      "solve_s": 8.104,
+      "lrat_bytes": 77943946,
+      "cake_lpr_verified": true,
+      "cake_s": 5.619,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_212_cube_p60_eq19",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "UNSAT",
+      "solve_s": 5.71,
+      "lrat_bytes": 38234586,
+      "cake_lpr_verified": true,
+      "cake_s": 2.89,
+      "cake_out": "s VERIFIED UNSAT"
+    }
+  ]
+}

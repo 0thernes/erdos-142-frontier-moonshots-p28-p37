@@ -1,0 +1,10 @@
+name = "ZeroGapDoubling160"
+version = "1.0.0"
+defaultTargets = ["ZeroGapDoubling160"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "ZeroGapDoubling160"

@@ -1,0 +1,224 @@
+{
+  "results": [
+    {
+      "tag": "r3_41_le_16",
+      "N": 41,
+      "K": 17,
+      "nvars": 738,
+      "nclauses": 3180,
+      "status": "UNSAT",
+      "solve_s": 5.201,
+      "lrat_bytes": 11946,
+      "cake_lpr_verified": true,
+      "cake_s": 0.243,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_50_le_16",
+      "N": 50,
+      "K": 17,
+      "nvars": 900,
+      "nclauses": 4001,
+      "status": "UNSAT",
+      "solve_s": 0.225,
+      "lrat_bytes": 591718,
+      "cake_lpr_verified": true,
+      "cake_s": 0.25,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_60_le_19",
+      "N": 60,
+      "K": 20,
+      "nvars": 1260,
+      "nclauses": 5672,
+      "status": "UNSAT",
+      "solve_s": 0.263,
+      "lrat_bytes": 1118776,
+      "cake_lpr_verified": true,
+      "cake_s": 0.276,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_70_le_20",
+      "N": 70,
+      "K": 21,
+      "nvars": 1540,
+      "nclauses": 7079,
+      "status": "UNSAT",
+      "solve_s": 2.326,
+      "lrat_bytes": 17464846,
+      "cake_lpr_verified": true,
+      "cake_s": 1.92,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_81_le_22",
+      "N": 81,
+      "K": 23,
+      "nvars": 1944,
+      "nclauses": 9066,
+      "status": "UNSAT",
+      "solve_s": 11.289,
+      "lrat_bytes": 77487711,
+      "cake_lpr_verified": true,
+      "cake_s": 8.375,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_90_le_24",
+      "N": 90,
+      "K": 25,
+      "nvars": 2340,
+      "nclauses": 10997,
+      "status": "UNSAT",
+      "solve_s": 31.101,
+      "lrat_bytes": 198939242,
+      "cake_lpr_verified": true,
+      "cake_s": 18.847,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_100_le_27",
+      "N": 100,
+      "K": 28,
+      "nvars": 2900,
+      "nclauses": 13668,
+      "status": "UNSAT",
+      "solve_s": 0.219,
+      "lrat_bytes": 37748,
+      "cake_lpr_verified": true,
+      "cake_s": 0.239,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_110_le_28",
+      "N": 110,
+      "K": 29,
+      "nvars": 3300,
+      "nclauses": 15755,
+      "status": "TIMEOUT",
+      "solve_s": 45
+    },
+    {
+      "tag": "r3_212_cube_symmetric22",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48735,
+      "status": "TIMEOUT",
+      "solve_s": 45
+    },
+    {
+      "tag": "r3_212_cube_left_ge27",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "TIMEOUT",
+      "solve_s": 45
+    },
+    {
+      "tag": "r3_212_cube_q1_eq18_full",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "UNSAT",
+      "solve_s": 0.787,
+      "lrat_bytes": 5340029,
+      "cake_lpr_verified": true,
+      "cake_s": 0.751,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_212_cube_p41_eq16",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "UNSAT",
+      "solve_s": 8.104,
+      "lrat_bytes": 77943946,
+      "cake_lpr_verified": true,
+      "cake_s": 5.619,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_212_cube_double_stanley14",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48540,
+      "status": "TIMEOUT",
+      "solve_s": 45
+    },
+    {
+      "tag": "r3_212_cube_p81_eq22",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "TIMEOUT",
+      "solve_s": 45
+    },
+    {
+      "tag": "r3_212_cube_p14_eq8",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "TIMEOUT",
+      "solve_s": 15
+    },
+    {
+      "tag": "r3_212_cube_p20_eq9",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "TIMEOUT",
+      "solve_s": 15
+    },
+    {
+      "tag": "r3_212_cube_p26_eq11",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "TIMEOUT",
+      "solve_s": 15
+    },
+    {
+      "tag": "r3_212_cube_p36_eq14",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "TIMEOUT",
+      "solve_s": 15
+    },
+    {
+      "tag": "r3_212_cube_p60_eq19",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "UNSAT",
+      "solve_s": 5.71,
+      "lrat_bytes": 38234586,
+      "cake_lpr_verified": true,
+      "cake_s": 2.89,
+      "cake_out": "s VERIFIED UNSAT"
+    },
+    {
+      "tag": "r3_212_cube_p70_eq20",
+      "N": 212,
+      "K": 44,
+      "nvars": 9540,
+      "nclauses": 48525,
+      "status": "TIMEOUT",
+      "solve_s": 15
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+warning: batteries: repository has local changes:
+  L:\Erdos 142\04_Research_Campaigns\20_Dec16_Eight_Frontier_Moonshots\P28_LasserreMask_Instantiation\.lake/packages\batteries
+'LasserreMaskInstantiation.expectAll_prod_fProfile_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LasserreMaskInstantiation.panelTerm_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LasserreMaskInstantiation.parsevalEnergy_rat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LasserreMaskInstantiation.panel_genuine_energies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LasserreMaskInstantiation.buildGenuineExpansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LasserreMaskInstantiation.lasserreMask_expansion_all_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LasserreMaskInstantiation.lasserreMask_order_three_instantiated' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'LasserreMaskInstantiation.expansion_nontrivial_errors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LasserreMask.feasible_of_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LasserreMask.order_three' depends on axioms: [propext, Classical.choice, Quot.sound]

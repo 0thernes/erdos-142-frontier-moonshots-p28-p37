@@ -1,0 +1,452 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,hyperref,microtype,xcolor,needspace,placeins}
+
+\emergencystretch=2em
+\raggedbottom
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!70!black,
+  citecolor=blue!70!black,
+  urlcolor=blue!70!black,
+  pdftitle={Quantitative Log-Density-1 Scale Regularity and Every-n Container Bridges for Morris--Ortega--Rue Question 7.1 in Lean 4 + Mathlib},
+  pdfauthor={Alexander Stephen Donahue}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\cC}{\mathcal{C}}
+\DeclareRobustCommand{\code}[1]{\ifmmode\text{\ttfamily\small #1}\else{\ttfamily\small\def\_{\textunderscore\allowbreak}#1}\fi}
+
+\title[Log-Density-1 Regularity and Every-$n$ Bridges for MOR Q7.1]{Quantitative Log-Density-$1$ Scale Regularity and Every-$n$ Container Bridges for Morris--Ortega--Ru\'e Question~7.1 in Lean~4 + Mathlib}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, WA, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://orcid.org/0009-0006-8168-9648}
+
+\date{December 16, 2026}
+\subjclass[2020]{11B25, 05D99, 68V20}
+\keywords{Erd\H{o}s Problem \#142, Morris--Ortega--Ru\'e Question 7.1, 3-AP-free sets, Roth numbers, Behrend lower bound, hypergraph containers, Lean 4, Mathlib}
+
+\begin{document}
+
+\begin{abstract}
+Let $r_3(n) := \code{rothNumberNat}\;n$ denote the maximum size of a subset of $\{0,\dots,n-1\}$ containing no nontrivial $3$-term arithmetic progression ($3$-AP), and let $I_3(n) := |\cI_3(n)|$ count all $3$-AP-free subsets of $\{0,\dots,n-1\}$ (OEIS~\code{A051013}). Morris, Ortega, and Ru\'e (2026, Question~7.1) asked whether $\log_2 I_k(n) = (1+o(1)) r_k(n)$ holds for \emph{every} $n \in \N$. Building directly on Mathlib~v4.35.0's verbatim \code{ThreeAPFree}, \code{addRothNumber}, \code{rothNumberNat}, and \code{Behrend.roth\_lower\_bound}, we present \code{MORQ71Mathlib}, a modular Lean~4.35.0 formalization (46 audited declarations strictly within \code{[propext, Classical.choice, Quot.sound]}, zero \code{sorry}, zero \code{native\_decide}, zero custom axioms, independently replayed via \code{leanchecker}) advancing prior integer-only work to full real-analysis asymptotics. Our main machine-checked results are: (1)~an unconditional $O(\sqrt{S})$ bad-scale bound $B(r_3,\varepsilon,S) \le (4\sqrt{\ln 2}/\ln(2/(2-\varepsilon)))\sqrt{S}$ for every $\varepsilon \in (0,2)$ and $S \in \N$, yielding quantitative $O(1/\sqrt{S}) = O(1/\sqrt{\log_2 N})$ dyadic log-density-$1$ scale regularity for \code{rothNumberNat}, together with an $O(S^{\alpha-1}) \to 0$ Behrend--Rankin generalization for all $\alpha < 1$; (2)~sharp every-$n$ counting reductions proving that same-scale containers bypass scale regularity completely, that coarse-scale containers plus scale regularity upgrade to same-scale containers and every-$n$ Q7.1, and that combining \code{Behrend.roth\_lower\_bound} with coarse-scale containers unconditionally extracts a diverging dyadic subsequence $2^{a_k+s}$ along which $\log_2 I_3 / r_3 \to 1$; (3)~uniform worst-case every-$m$ exponent ceilings $\log_2 I_3(2^s m)/r_3(2^s m) \le (2q/p)^s + \varepsilon$ from uniform doubling laws $p\,r_3(M) \le q\,r_3(2M)$ without assuming scale regularity (instantiated at $160/137$ to $(137/80)^s + \varepsilon$); and (4)~a pure-kernel exact census for $n=1\dots 8$ accompanied by an independent Python/C++ exact census through $n=50$ ($I_3(50) = 690{,}413{,}019$) and dyadic audit through $N=211$. Erd\H{o}s Problem~\#142 and the unconditional every-$n$ Morris--Ortega--Ru\'e Question~7.1 ($\log_2 I_k(n) = (1+o(1)) r_k(n)$ for every $n$) remain open. This manuscript has not undergone external peer review.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Epistemic Scope}\label{sec:intro}
+
+For $n \in \N$, let $[n] := \{0,1,\dots,n-1\}$. A set $A \subseteq \N$ is \emph{$3$-AP-free} (formalized verbatim in Mathlib as \code{ThreeAPFree}) if $a + c = b + b$ with $a,b,c \in A$ implies $a = b$. Let
+\[
+  \cI_3(n) := \{A \subseteq [n] : A \text{ is } 3\text{-AP-free}\}, \qquad
+  I_3(n) := |\cI_3(n)|,
+\]
+\[
+  r_3(n) := \max\{|A| : A \in \cI_3(n)\}, \qquad
+  M_3(n) := |\{A \in \cI_3(n) : |A| = r_3(n)\}|.
+\]
+In Mathlib~v4.35.0~\cite{Mathlib4}, $r_3(n)$ is defined as \code{rothNumberNat n := addRothNumber (Finset.range n)}, and Behrend's classical lower bound is formalized verbatim as \code{Behrend.roth\_lower\_bound}:
+\begin{equation}\label{eq:behrend}
+  n \exp\!\bigl(-4\sqrt{\ln n}\bigr) \le r_3(n) \qquad (\forall\, n \in \N).
+\end{equation}
+
+Erd\H{o}s Problem~\#142 asks for an asymptotic formula for $r_k(n)$ as $n \to \infty$ (the $k=3$ case alone sits between Behrend's $n \exp(-c\sqrt{\ln n})$ lower bound and the Kelley--Meka~\cite{KelleyMeka2023} upper bound $n \exp(-c'(\ln n)^{1/12})$). Closely intertwined with the extremal density problem is Question~7.1 of Morris, Ortega, and Ru\'e~\cite{MOR2026}, which asks whether the hereditary lower bound $I_k(n) \ge 2^{r_k(n)}$ is asymptotically sharp in the exponent for \emph{every} $n$:
+\begin{equation}\label{eq:mor-q71}
+  \lim_{n \to \infty} \frac{\log_2 I_k(n)}{r_k(n)} = 1.
+\end{equation}
+Recent hypergraph-container proofs by Pollard (2026) and Yang~\cite{Yang2026} establish~\eqref{eq:mor-q71} on a set of integers of logarithmic density~$1$. The obstruction preventing an every-$n$ proof via standard coarse-scale container iterations is \emph{scale regularity}: controlling containers at scale $n$ via a coarser sub-scale $m(n) \mid n$ incurs the ratio $((n/m(n)) r_k(m(n))) / r_k(n)$, which approaches~$1$ on density-$1$ scales but could a priori spike at isolated downward jumps in $r_k(n)/n$.
+
+Earlier zero-Mathlib Lean work (\code{MORQ71CountingBridge.lean})~\cite{DonahueAtlas2026} formalized an elementary $\N$-only integer algebra bridge, leaving the real-analytic density-$1$ deductions and asymptotic \code{Tendsto} container reductions at the paper level. The present paper and its accompanying Lean~4.35.0 + Mathlib library \code{MORQ71Mathlib} completely formalize the real-analytic theory over $\R$ directly on Mathlib's canonical \code{ThreeAPFree}, \code{rothNumberNat}, and \code{Behrend.roth\_lower\_bound}.
+
+\begin{remark}[Honest Verification Boundary and AI-Assistance Disclosure]
+Erd\H{o}s Problem~\#142 and the unconditional every-$n$ Morris--Ortega--Ru\'e Question~7.1 ($\log_2 I_k(n) = (1+o(1)) r_k(n)$ for every $n$) remain open. This manuscript has not undergone external peer review. Every theorem in Sections~\ref{sec:basic}--\ref{sec:reductions} and the finite census for $n=1\dots 8$ in Section~\ref{sec:census} are unconditionally machine-checked inside Lean~4.35.0 + Mathlib~v4.35.0 (46 audited declarations, zero \code{sorry}, zero \code{admit}, zero \code{native\_decide}, zero custom axioms, independently replayed via \code{leanchecker}). The extended exact census for $n = 1\dots 50$ and the $N=1\dots 211$ dyadic audit are verified by independent Python and C++20/OpenMP exact oracles. AI tools assisted in Lean proof engineering, C++/Python verification scripting, and manuscript drafting; all formal proofs are verified mechanically by the Lean~4.35.0 kernel and \code{leanchecker}, and all numerical tables are generated and cross-checked by deterministic scripts.
+\end{remark}
+
+\section{Combinatorial and Logarithmic Foundations (\texorpdfstring{\code{Basic.lean}}{Basic.lean})}\label{sec:basic}
+
+Using Mathlib's computable decidability instance \code{ThreeAPFree.instDecidable}, we define
+\[
+  \code{indep3Finset}\; n :=
+  (\code{Finset.range}\; n).\code{powerset.filter}\;
+  \bigl(\lambda A \Rightarrow \code{ThreeAPFree}\;(A : \code{Set}\;\N)\bigr),
+\]
+and $\code{I3}\;n := (\code{indep3Finset}\;n).\code{card}$. Because $\emptyset \in \cI_3(n)$ and $r_3(1) = 1$, both $I_3(n) > 0$ (for all $n$) and $r_3(n) > 0$ (for all $n \ge 1$) hold unconditionally.
+
+\begin{theorem}[Hereditary and Multi-Extremizer Lower Bounds]\label{thm:basic-lower}
+For every $n \in \N$:
+\begin{enumerate}
+  \item $2^{r_3(n)} \le I_3(n)$ (\code{hereditary\_I3\_lower}) and $r_3(n) \le \log_2 I_3(n)$ (\code{rothNumberNat\_le\_logb\_I3}). For every $n \ge 1$, $1 \le \log_2 I_3(n) / r_3(n)$ (\code{one\_le\_logb\_I3\_div\_rothNumberNat}).
+  \item If $A, B \in \cI_3(n)$ both satisfy $|A| = |B| = r_3(n)$, then (\code{two\_extremizers\_I3\_lower})
+  \[
+    2^{r_3(n) + 1} - 2^{|A \cap B|} \le I_3(n).
+  \]
+  \item If $r_3(n) \ge 1$ and $A, B \in \cI_3(n)$ are distinct extremizers (equivalently $|A \cap B| < r_3(n)$), then (\code{two\_extremizers\_three\_halves\_I3\_lower}, \code{two\_distinct\_extremizers\_I3\_lower})
+  \[
+    3 \cdot 2^{r_3(n) - 1} \le I_3(n).
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline]
+Part~(1) takes an extremizer $A \in \cI_3(n)$ from \code{rothNumberNat\_spec} and observes that $\mathcal{P}(A) \subseteq \cI_3(n)$ by \code{ThreeAPFree.\allowbreak mono}; monotonicity of $\log_2$ yields $r_3(n) \le \log_2 I_3(n)$. Part~(2) applies inclusion--exclusion to $\mathcal{P}(A) \cup \mathcal{P}(B) \subseteq \cI_3(n)$ together with $\mathcal{P}(A) \cap \mathcal{P}(B) = \mathcal{P}(A \cap B)$. Part~(3) notes that $A \ne B$ with $|A| = |B| = r_3(n)$ forces $|A \cap B| \le r_3(n) - 1$, so $2^{r_3(n)+1} - 2^{|A \cap B|} \ge 3 \cdot 2^{r_3(n)-1}$.
+\end{proof}
+
+\needspace{6\baselineskip}
+\begin{theorem}[Shift Subadditivity and Container Ceilings]\label{thm:basic-upper}
+\leavevmode
+\begin{enumerate}
+  \item For all $a,b,q,m,j \in \N$ (\code{rothNumberNat\_subadditive}, \code{rothNumberNat\_mul\_le}, \code{rothNumberNat\_dyadic\_subadditive}),
+  \[
+    r_3(a+b) \le r_3(a) + r_3(b), \qquad r_3(qm) \le q\,r_3(m), \qquad r_3(2^{j+1}) \le 2\,r_3(2^j).
+  \]
+  In \code{Basic.lean}, subadditivity is proved directly by splitting an extremizer $A \subseteq [a+b)$ into $A \cap [0,a)$ and $A \cap [a,a+b)$ and shifting the upper block down by~$a$.
+  \item Let $\cC$ be any finite family of finite subsets of $\N$ covering $\cI_3(n)$ (meaning $\forall A \in \cI_3(n), \exists c \in \cC, A \subseteq c$). If $|c| \le R$ for all $c \in \cC$ with $R \in \N$, then $I_3(n) \le |\cC| \cdot 2^R$ (\code{container\_cover\_I3\_upper}). More generally, for any real ceiling $R \in \R$ satisfying $(|c|:\R) \le R$ for all $c \in \cC$ (\code{container\_cover\_I3\_upper\_real}, \code{container\_cover\_logb\_I3\_upper}),
+  \[
+    I_3(n) \le |\cC| \cdot 2^R \qquad \text{and} \qquad \log_2 I_3(n) \le \log_2 |\cC| + R.
+  \]
+\end{enumerate}
+\end{theorem}
+
+Working directly with real exponents $R \in \R$ eliminates integer rounding overhead when substituting real container-size bounds such as $(1+\varepsilon)r_3(n)$ in Section~\ref{sec:reductions}.
+
+\section{Quantitative Log-Density-\texorpdfstring{$1$}{1} Regularity (\texorpdfstring{\code{LogDensityOne.lean}}{LogDensityOne.lean})}\label{sec:logdensity}
+
+For any function $f : \N \to \N$ and drop parameter $\varepsilon \in \R$, call a dyadic scale $j \in \N$ \emph{$\varepsilon$-bad} (\code{isBadDyadic f $\varepsilon$ j}) if
+\[
+  f(2^{j+1}) \le (2 - \varepsilon) f(2^j),
+\]
+and let $B(f,\varepsilon,S) := \code{badScaleCount}\; f\;\varepsilon\; S = |\{j < S : \code{isBadDyadic}\; f\;\varepsilon\; j\}|$.
+
+\begin{lemma}[Multiplicative Bad-Scale Product Bound]\label{lem:product}
+Let $f : \N \to \N$ be dyadically subadditive ($f(2^{j+1}) \le 2 f(2^j)$ for all $j \in \N$) and let $\varepsilon \le 2$. Then for every $S \in \N$ (\code{badScale\_real\_product\_bound}),
+\[
+  f(2^S) \le \Bigl(\frac{2 - \varepsilon}{2}\Bigr)^{B(f,\varepsilon,S)} \cdot 2^S \cdot f(1).
+\]
+\end{lemma}
+
+\begin{proof}
+Induction on $S$. At step $S \to S+1$, if scale~$S$ is $\varepsilon$-bad then $f(2^{S+1}) \le (2-\varepsilon) f(2^S) = ((2-\varepsilon)/2)\cdot 2\,f(2^S)$ increments the exponent of $(2-\varepsilon)/2$ by~$1$; otherwise $f(2^{S+1}) \le 2 f(2^S)$ leaves $B(f,\varepsilon,S)$ unchanged while doubling $2^S$.
+\end{proof}
+
+Combining Lemma~\ref{lem:product} with Mathlib's verbatim Behrend bound~\eqref{eq:behrend} yields an unconditional, fully explicit real-analysis bad-scale bound on \code{rothNumberNat}.
+
+\begin{theorem}[Headline Theorem 1: Unconditional $O(\sqrt{S})$ Bad-Scale Bound]\label{thm:h1}
+For every $\varepsilon \in (0,2)$ and every $S \in \N$ (\code{rothNumberNat\_badScale\_sqrt\_bound}),
+\[
+  B(r_3, \varepsilon, S) \le \frac{4\sqrt{\ln 2}}{\ln\bigl(2/(2-\varepsilon)\bigr)}\,\sqrt{S}.
+\]
+\end{theorem}
+
+\begin{proof}
+Since $r_3(1) = 1$ and $r_3$ is dyadically subadditive, combining~\eqref{eq:behrend} at $N = 2^S$ with Lemma~\ref{lem:product} and cancelling $2^S > 0$ gives
+\[
+  \exp\!\bigl(-4\sqrt{\ln(2^S)}\bigr) \le \Bigl(\frac{2-\varepsilon}{2}\Bigr)^{B(r_3,\varepsilon,S)}.
+\]
+Taking natural logarithms, using $\ln((2-\varepsilon)/2) = -\ln(2/(2-\varepsilon)) < 0$ and $\sqrt{\ln(2^S)} = \sqrt{\ln 2}\sqrt{S}$, and dividing by $\ln(2/(2-\varepsilon)) > 0$ yields the claimed bound for all $S \in \N$.
+\end{proof}
+
+\begin{theorem}[Headline Theorem 2: Quantitative Log-Density-$1$ Scale Regularity]\label{thm:h2}
+For every $\varepsilon \in (0,2)$ and every $S \ge 1$ (\code{rothNumberNat\_badScale\_density\_le}),
+\[
+  \frac{B(r_3,\varepsilon,S)}{S} \le \frac{4\sqrt{\ln 2}}{\ln\bigl(2/(2-\varepsilon)\bigr)\,\sqrt{S}}.
+\]
+Consequently (\code{rothNumberNat\_badScale\_density\_zero}),
+\[
+  \lim_{S \to \infty} \frac{B(r_3, \varepsilon, S)}{S} = 0.
+\]
+\end{theorem}
+
+Since $S = \log_2 N$ at dyadic scale $N = 2^S$, Theorem~\ref{thm:h2} machine-checks quantitative $O_\varepsilon(1/\sqrt{\log_2 N})$ dyadic log-density-$1$ scale regularity directly for Mathlib's \code{rothNumberNat}. The exact same mechanism extends to arbitrary $k$-AP-type Behrend--Rankin bounds.
+
+\begin{theorem}[Headline Theorem 3: General Behrend--Rankin Bad-Scale Density]\label{thm:h3}
+Let $f : \N \to \N$ satisfy $f(2^{j+1}) \le 2 f(2^j)$ for all $j$ and $f(1) \le 1$. Suppose there exist $C \in \R$ and $\alpha < 1$ (for instance $\alpha = 1/\lceil \log_2 k\rceil$ in Rankin's $k$-AP construction) such that eventually as $S \to \infty$,
+\[
+  2^S \exp(-C S^\alpha) \le f(2^S).
+\]
+Then for every $\varepsilon \in (0,2)$, eventually (\code{general\_rankin\_badScale\_rate})
+\[
+  \frac{B(f,\varepsilon,S)}{S} \le \frac{C}{\ln\bigl(2/(2-\varepsilon)\bigr)}\,S^{\alpha - 1},
+\]
+and consequently $\lim_{S \to \infty} B(f,\varepsilon,S)/S = 0$ (\code{general\_rankin\_badScale\_density\_zero}).
+\end{theorem}
+
+To connect single-step bad scales to multi-step coarse-to-fine container windows $[a, a+s)$, define a window starting at $a$ to be \emph{$\varepsilon$-bad} (\code{isBadWindow}) if $\exists t < s,\; \code{isBadDyadic}\; f\;\varepsilon\;(a+t)$, and let $W(f,\varepsilon,s,S) := \code{badWindowCount}\; f\;\varepsilon\; s\; S$ count bad windows $a < S$.
+
+\begin{proposition}[Windowed Bad-Scale Density-$0$ and Good-Window Extraction]\label{prop:windows}
+For every $\varepsilon \in (0,2)$ and every fixed window width $s \in \N$:
+\begin{enumerate}
+  \item $W(f,\varepsilon,s,S) \le s \cdot B(f,\varepsilon,S+s)$ for all $f : \N \to \N$ and $S \in \N$ (\code{badWindowCount\_le\_mul\_badScaleCount}).
+  \item $\lim_{S\to\infty} W(r_3,\varepsilon,s,S)/S = 0$ (\code{rothNumberNat\_badWindow\_density\_zero}).
+  \item For every $M \in \N$, there exists $a \ge M$ such that no step in $[a, a+s)$ is $\varepsilon$-bad for $r_3$ (\code{exists\_good\_dyadic\_window}).
+  \item On every such $\varepsilon$-good window $[a, a+s)$ (\code{good\_window\_scale\_ratio\_le}),
+  \[
+    \frac{2^s\, r_3(2^a)}{r_3(2^{a+s})} \le \Bigl(\frac{2}{2-\varepsilon}\Bigr)^s.
+  \]
+  \item $\lim_{n\to\infty} r_3(n) = \infty$ (\code{rothNumberNat\_tendsto\_atTop}, proved directly from~\eqref{eq:behrend}).
+\end{enumerate}
+\end{proposition}
+
+\section{Sharp Every-\texorpdfstring{$n$}{n} MOR Q7.1 Reductions (\texorpdfstring{\code{EveryNReduction.lean}}{EveryNReduction.lean})}\label{sec:reductions}
+
+We formalize the target every-$n$ statement of Morris, Ortega, and Ru\'e (for $k=3$) verbatim as
+\[
+  \code{MORQ71EveryN} \iff \lim_{n \to \infty} \frac{\log_2 I_3(n)}{r_3(n)} = 1,
+\]
+together with three formal structural predicates:
+\begin{itemize}
+  \item \code{SameScaleContainers}: for every $\varepsilon > 0$, eventually in $n$ there exists a finite cover $\cC$ of $\cI_3(n)$ with $|\cC| \le 2^{\varepsilon r_3(n)}$ and $|c| \le (1+\varepsilon) r_3(n)$ for all $c \in \cC$.
+  \item \code{CoarseScaleContainers m} (for a sub-scale function $m : \N \to \N$): for every $\varepsilon > 0$, eventually in $n$ there exists a finite cover $\cC$ of $\cI_3(n)$ with $|\cC| \le 2^{\varepsilon r_3(n)}$ and $|c| \le \lfloor n/m(n)\rfloor r_3(m(n)) + \varepsilon r_3(n)$ for all $c \in \cC$.
+  \item \code{ScaleRegularity m}: $\lim_{n \to \infty} (\lfloor n/m(n)\rfloor r_3(m(n))) / r_3(n) = 1$. (Whenever $m(n) \mid n$ and $n \ge 1$, subadditivity gives $(\lfloor n/m(n)\rfloor r_3(m(n)))/r_3(n) \ge 1$, \code{one\_le\_scale\_ratio\_of\_dvd}.)
+\end{itemize}
+
+All four every-$n$ theorems below share a single normalized container ceiling (\code{logb\_I3\_div\_le\_of\_container}): whenever $\cC$ covers $\cI_3(n)$ ($n \ge 1$) with $|\cC| \le 2^{\alpha r_3(n)}$ and $|c| \le \beta$ for all $c \in \cC$,
+\[
+  \frac{\log_2 I_3(n)}{r_3(n)} \le \alpha + \frac{\beta}{r_3(n)}.
+\]
+
+\begin{theorem}[Headline Theorem 4: Bypassing Scale Regularity]\label{thm:h4}
+Same-scale containers imply every-$n$ MOR~Q7.1 unconditionally (\code{mor\_q71\_of\_same\_scale\_containers}):
+\[
+  \code{SameScaleContainers} \implies \code{MORQ71EveryN}.
+\]
+\end{theorem}
+
+\begin{theorem}[Headline Theorem 5: Coarse-Scale Containers + Scale Regularity]\label{thm:h5}
+For any sub-scale function $m : \N \to \N$ (\code{same\_scale\_containers\_of\_coarse\_and\_regularity}, \code{mor\_q71\_of\_coarse\_containers\_and\_regularity}),
+\begin{align*}
+  \code{CoarseScaleContainers}\; m \;\wedge\; \code{ScaleRegularity}\; m
+  &\implies \code{SameScaleContainers} \\
+  &\implies \code{MORQ71EveryN}.
+\end{align*}
+\end{theorem}
+
+\begin{theorem}[Headline Theorem 6: Subsequence Convergence on Good Scales]\label{thm:h6}
+Let $m, n : \N \to \N$ with $n_j \to \infty$. Assume \code{CoarseScaleContainers m} and subsequence scale regularity
+\[
+  \lim_{j \to \infty} \frac{\lfloor n_j / m(n_j)\rfloor\, r_3(m(n_j))}{r_3(n_j)} = 1.
+\]
+Then $\lim_{j \to \infty} \log_2 I_3(n_j) / r_3(n_j) = 1$ (\code{mor\_q71\_coarse\_container\_limit\_on\_good\_scales}).
+\end{theorem}
+
+Combining Proposition~\ref{prop:windows} (powered by Mathlib's \code{Behrend.roth\_lower\_bound}) with Theorem~\ref{thm:h6} closes the end-to-end analytic loop inside Lean:
+
+\begin{corollary}[End-to-End Behrend-to-Good-Subsequence Bridge]\label{cor:bridge}
+For any fixed dyadic jump $s \in \N$, assuming \emph{only} \code{CoarseScaleContainers} at sub-scale $m(N) = \lfloor N / 2^s\rfloor$, there exists a diverging sequence $a_k \to \infty$ (with $a_k \ge k$) such that (\code{mor\_q71\_exists\_good\_dyadic\_subseq\_of\_coarse\_containers})
+\[
+  \lim_{k \to \infty} \frac{\log_2 I_3(2^{a_k + s})}{r_3(2^{a_k + s})} = 1.
+\]
+\end{corollary}
+
+\begin{proof}[Proof outline]
+For each $k \in \N$, Proposition~\ref{prop:windows}(3) with $\varepsilon_k = 1/(k+2) \in (0,2)$ produces $a_k \ge k$ whose $s$-step window $[a_k, a_k+s)$ has no $\varepsilon_k$-bad dyadic step. By Proposition~\ref{prop:windows}(4) and subadditivity, the coarse-to-fine scale ratio at $n_k = 2^{a_k+s}$ lies in $[1, (2/(2-\varepsilon_k))^s] \to 1$. Theorem~\ref{thm:h6} concludes.
+\end{proof}
+
+Finally, even \emph{without} assuming scale regularity at all, any uniform interval-doubling lower bound translates into an unconditional worst-case every-$m$ exponent ceiling.
+
+\begin{theorem}[Headline Theorem 7: Uniform Doubling Worst-Case Overhead]\label{thm:h7}
+Let $p, q \in \N$ with $p > 0$, and suppose $p\, r_3(M) \le q\, r_3(2M)$ holds uniformly for all $M \in \N$. Then:
+\begin{enumerate}
+  \item For every $s \in \N$ and every $m \ge 1$ (\code{uniform\_doubling\_scale\_ratio\_bound}),
+  \[
+    \frac{2^s\, r_3(m)}{r_3(2^s m)} \le \Bigl(\frac{2q}{p}\Bigr)^s.
+  \]
+  \item Under \code{CoarseScaleContainers} at sub-scale $m(N) = \lfloor N/2^s\rfloor$, for every $\varepsilon > 0$ and all sufficiently large $m \in \N$ (\code{uniform\_doubling\_worst\_case\_overhead}),
+  \[
+    \frac{\log_2 I_3(2^s m)}{r_3(2^s m)} \le \Bigl(\frac{2q}{p}\Bigr)^s + \varepsilon.
+  \]
+  \item Instantiated with Donahue's uniform doubling ratio $p/q = 160/137$~\cite{DonahueAtlas2026} (\code{donahue\_160\_137\_overhead}), this yields the unconditional worst-case every-$m$ ceiling $(137/80)^s + \varepsilon$ ($137/80 = 1.7125$) across $s$ dyadic steps without scale regularity.
+\end{enumerate}
+\end{theorem}
+
+\section{Exact Finite Census (\texorpdfstring{$n = 1\dots 50$}{n = 1..50}) and Dyadic Audit (\texorpdfstring{$N = 1\dots 211$}{N = 1..211})}\label{sec:census}
+
+\subsection{Pure-Kernel Lean~4 Census (\texorpdfstring{$n = 1\dots 8$}{n = 1..8})}
+In \code{MORQ71Mathlib.FiniteCensus}, we prove an explicit bijection \code{maskToFinset n} between $[0, 2^n)$ and $\mathcal{P}([n])$, prove the exact equivalence \code{maskThreeAPFree\_iff} between a fast bitmask progression checker and Mathlib's \code{ThreeAPFree}, and evaluate $I_3(n)$, $r_3(n)$, and $M_3(n)$ via depth-$n$ binary divide-and-conquer tree evaluators (\code{countMasksTree}, \code{maxMaskCardTree}, \code{countMaxMasksTree}). Because recursion depth is only $n \le 8$, the complete census \code{exact\_census\_n1\_to\_8} reduces directly inside the pure Lean~4 kernel by \code{decide} within default \code{maxRecDepth} (zero \code{native\_decide}):
+\begin{align*}
+  I_3(1..8) &= (2, 4, 7, 13, 23, 40, 65, 106), \\
+  r_3(1..8) &= (1, 2, 2, 3, 4, 4, 4, 4), \\
+  M_3(1..8) &= (1, 1, 3, 2, 1, 4, 10, 25).
+\end{align*}
+
+\subsection{Extended Exact Census (\texorpdfstring{$n = 1\dots 50$}{n = 1..50}) and Sawtooth Oscillations}
+To explore the finite-scale landscape far beyond $n=8$, we implemented an OpenMP-parallelized C++20 exact counter (\code{cpp/count\_3ap\_free.cpp}) maintaining a bit-reversed chosen mask so that all forbidden future elements $2i - a$ are updated in a single $O(1)$ bit-shift per node. A single traversal computes the full exact census for $n = 1\dots 50$ in $0.3202\,\text{s}$. Independent pure-Python verification (\code{verify\_mor\_q71\_mathlib.py}) cross-checked direct $2^n$ brute force ($n = 1\dots 14$), an independent element-list DFS ($n = 1\dots 18$), the Lean~4 kernel values ($n = 1\dots 8$), and the exact $r_3(n)$ table \code{k3\_inductive\_table.csv} ($n = 1\dots 50$) with zero discrepancies.
+
+Table~\ref{tab:census50} displays the complete exact census for $n = 1\dots 50$. Two striking finite-scale features emerge:
+\begin{enumerate}
+  \item \emph{Rigid unique-extremizer dips ($M_3(n) = 1$).} Exactly six thresholds in $1 \le n \le 50$ have a unique extremizer: $n \in \{1, 2, 5, 14, 30, 41\}$. At each nontrivial threshold ($n=5, 14, 30, 41$), both $\log_2 I_3(n)/r_3(n)$ and the container-excess ratio $I_3(n)/2^{r_3(n)}$ drop sharply ($1.1309$ at $n=5$ with $23/16 = 1.4375 < 3/2$; $1.3477$ at $n=14$; $1.6456$ at $n=30$; and $1.5758$ at $n=41$).
+  \item \emph{Sawtooth climb across $r_3$-plateaus.} Whenever $r_3(n)$ plateaus over several consecutive integers (most dramatically $r_3(n) = 16$ across $n = 41\dots 50$), $I_3(n)$ continues multiplying by roughly $1.37\text{--}1.48$ per step while $2^{r_3(n)}$ stays frozen, driving $\log_2 I_3(n)/r_3(n)$ upward to a peak of $1.8352$ at $n=50$ ($I_3(50) = 690{,}413{,}019$, $M_3(50) = 7{,}726$, $I_3(50)/2^{16} \approx 10{,}534.87$). This sawtooth behavior is the concrete finite-scale analogue of the scale-drop obstruction isolated in Sections~\ref{sec:logdensity}--\ref{sec:reductions}.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete exact census of $(r_3(n), I_3(n), M_3(n))$ and $\log_2 I_3(n)/r_3(n)$ for $n = 1\dots 50$. Rows $n = 1\dots 8$ ($\dagger$) are verified in the pure Lean~4 kernel (\code{decide}); $n = 1\dots 18$ ($\star$) are cross-checked by independent pure Python; all $n = 1\dots 50$ are computed by the C++20/OpenMP oracle ($0.32\,\text{s}$) and cross-checked against \code{k3\_inductive\_table.csv}. Boldface marks rigid unique-extremizer thresholds ($M_3(n) = 1$).}
+\label{tab:census50}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}rrrrr|rrrrr@{}}
+\toprule
+$n$ & $r_3$ & $I_3(n)$ & $M_3$ & $\frac{\log_2 I_3}{r_3}$ &
+$n$ & $r_3$ & $I_3(n)$ & $M_3$ & $\frac{\log_2 I_3}{r_3}$ \\
+\midrule
+$\mathbf{1}^{\dagger}$ & \textbf{1} & \textbf{2} & \textbf{1} & \textbf{1.0000} &
+26 & 11 & 204,380 & 2 & 1.6037 \\
+$\mathbf{2}^{\dagger}$ & \textbf{2} & \textbf{4} & \textbf{1} & \textbf{1.0000} &
+27 & 11 & 293,822 & 12 & 1.6513 \\
+$3^{\dagger}$ & 2 & 7 & 3 & 1.4037 &
+28 & 11 & 425,859 & 36 & 1.7000 \\
+$4^{\dagger}$ & 3 & 13 & 2 & 1.2335 &
+29 & 11 & 613,446 & 106 & 1.7479 \\
+$\mathbf{5}^{\dagger}$ & \textbf{4} & \textbf{23} & \textbf{1} & \textbf{1.1309} &
+\textbf{30} & \textbf{12} & \textbf{880,288} & \textbf{1} & \textbf{1.6456} \\
+$6^{\dagger}$ & 4 & 40 & 4 & 1.3305 &
+31 & 12 & 1,258,349 & 11 & 1.6886 \\
+$7^{\dagger}$ & 4 & 65 & 10 & 1.5056 &
+32 & 13 & 1,794,256 & 2 & 1.5981 \\
+$8^{\dagger}$ & 4 & 106 & 25 & 1.6820 &
+33 & 13 & 2,545,965 & 4 & 1.6369 \\
+$9^{\star}$ & 5 & 169 & 4 & 1.4802 &
+34 & 13 & 3,623,774 & 14 & 1.6761 \\
+$10^{\star}$ & 5 & 278 & 24 & 1.6238 &
+35 & 13 & 5,123,746 & 40 & 1.7145 \\
+$11^{\star}$ & 6 & 443 & 7 & 1.4652 &
+36 & 14 & 7,207,773 & 2 & 1.6272 \\
+$12^{\star}$ & 6 & 705 & 25 & 1.5769 &
+37 & 14 & 10,159,163 & 4 & 1.6626 \\
+$13^{\star}$ & 7 & 1,117 & 6 & 1.4465 &
+38 & 14 & 14,273,328 & 86 & 1.6976 \\
+$\mathbf{14}^{\star}$ & \textbf{8} & \textbf{1,760} & \textbf{1} & \textbf{1.3477} &
+39 & 14 & 19,925,242 & 307 & 1.7320 \\
+$15^{\star}$ & 8 & 2,692 & 4 & 1.4243 &
+40 & 15 & 27,893,419 & 20 & 1.6489 \\
+$16^{\star}$ & 8 & 4,151 & 14 & 1.5024 &
+\textbf{41} & \textbf{16} & \textbf{38,894,644} & \textbf{1} & \textbf{1.5758} \\
+$17^{\star}$ & 8 & 6,314 & 43 & 1.5780 &
+42 & 16 & 54,026,402 & 4 & 1.6054 \\
+$18^{\star}$ & 8 & 9,526 & 97 & 1.6522 &
+43 & 16 & 74,767,979 & 14 & 1.6347 \\
+19 & 8 & 14,127 & 220 & 1.7233 &
+44 & 16 & 103,248,900 & 41 & 1.6638 \\
+20 & 9 & 20,944 & 2 & 1.5949 &
+45 & 16 & 142,261,028 & 99 & 1.6927 \\
+21 & 9 & 30,848 & 18 & 1.6570 &
+46 & 16 & 196,260,395 & 266 & 1.7218 \\
+22 & 9 & 45,589 & 62 & 1.7196 &
+47 & 16 & 269,578,040 & 674 & 1.7504 \\
+23 & 9 & 66,495 & 232 & 1.7801 &
+48 & 16 & 369,130,957 & 1,505 & 1.7787 \\
+24 & 10 & 96,847 & 2 & 1.6563 &
+49 & 16 & 505,738,267 & 3,510 & 1.8071 \\
+25 & 10 & 140,840 & 33 & 1.7104 &
+50 & 16 & 690,413,019 & 7,726 & 1.8352 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dyadic Doubling and Theorem~\texorpdfstring{\ref{thm:h1}}{3.2} Audit (\texorpdfstring{$N = 1\dots 211$}{N = 1..211})}
+Using the verified exact table \code{k3\_inductive\_table.csv} ($N = 1\dots 211$), we audited all $105$ exact doubling ratios $r_3(2M)/r_3(M)$ ($1 \le M \le 105$). Every ratio obeys both the subadditive ceiling $2.0$ (attained at $M=1$, $r_3(2)/r_3(1) = 2/1$, and $M=8$, $r_3(16)/r_3(8) = 8/4$) and Donahue's uniform $160/137 \approx 1.1679$ floor, attaining its global minimum $5/4 = 1.25$ at $M = 5$ ($r_3(10)/r_3(5) = 5/4$). On the dyadic tower $N = 2^j$ ($j = 0\dots 7$), $r_3(2^j)$ takes values $(1, 2, 3, 4, 8, 13, 20, 32)$, with step ratios $(2.000, 1.500, 1.333, 2.000, 1.625, 1.538, 1.600)$. Table~\ref{tab:dyadic} compares the empirical bad-scale counts $B(r_3,\varepsilon,7)$ against the explicit Lean Theorem~\ref{thm:h1} upper bound across six thresholds $\varepsilon$.
+
+\begin{table}[htbp]
+\centering
+\caption{Dyadic tower $N=2^j$ ($j=0\dots 7$) and empirical bad-scale counts $B(r_3,\varepsilon,S)$ at $S=7$ compared with Headline Theorem~\ref{thm:h1}'s explicit bound $(4\sqrt{\ln 2}/\ln(2/(2-\varepsilon)))\sqrt{S}$ on \code{k3\_inductive\_table.csv}.}
+\label{tab:dyadic}
+\small
+\begin{tabular}{@{}rrr|rrrr@{}}
+\toprule
+$j$ & $2^j$ & $r_3(2^j)$ & $\varepsilon$ & $B(r_3,\varepsilon,7)$ & Emp.\ density & Thm.~\ref{thm:h1} ceiling \\
+\midrule
+0 & 1 & 1 & 0.05 & 5 & 0.7143 & 348.01 \\
+1 & 2 & 2 & 0.10 & 5 & 0.7143 & 171.78 \\
+2 & 4 & 3 & 0.25 & 5 & 0.7143 & 65.98 \\
+3 & 8 & 4 & 0.50 & 2 & 0.2857 & 30.63 \\
+4 & 16 & 8 & 0.75 & 0 & 0.0000 & 18.75 \\
+5 & 32 & 13 & 1.00 & 0 & 0.0000 & 12.71 \\
+6 & 64 & 20 & \multicolumn{4}{c}{\emph{Min doubling ratio ($M\le 105$): $1.25$ at $M=5$}} \\
+7 & 128 & 32 & \multicolumn{4}{c}{\emph{Max doubling ratio ($M\le 105$): $2.00$ at $M=1,8$}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Formal Verification Architecture, Non-Vacuity, and Negative Controls}\label{sec:verification}
+
+The Lean~4.35.0 library \code{MORQ71Mathlib} uses \code{autoImplicit = false}, \code{relaxedAutoImplicit = false}, and the Lean~4 module system (\code{module} / \code{public import}), building cleanly with zero compiler errors and zero warnings across all five library modules and \code{VerifyAxioms.lean} (Table~\ref{tab:modules}). All six compiled library modules pass independent kernel replay via \code{lake env leanchecker}.
+
+\begin{table}[ht!]
+\centering
+\caption{Architecture of \code{MORQ71Mathlib} (Lean~4.35.0 + Mathlib~v4.35.0, 46 audited declarations strictly within \code{[propext, Classical.choice, Quot.sound]}).}
+\label{tab:modules}
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{10.8cm}@{}}
+\toprule
+Module & Key Machine-Checked Declarations \\
+\midrule
+\code{Basic.lean} & \code{indep3Finset}, \code{I3}, \code{hereditary\_I3\_lower}, \code{rothNumberNat\_le\_logb\_I3}, \code{two\_extremizers\_I3\_lower}, \code{two\_distinct\_extremizers\_I3\_lower}, \code{rothNumberNat\_subadditive}, \code{rothNumberNat\_mul\_le}, \code{container\_cover\_logb\_I3\_upper} \\
+\addlinespace[3pt]
+\code{LogDensityOne.lean} & \code{badScale\_real\_product\_bound}, \code{rothNumberNat\_badScale\_sqrt\_bound} (Thm.~\ref{thm:h1}), \code{rothNumberNat\_badScale\_density\_zero} (Thm.~\ref{thm:h2}), \code{general\_rankin\_badScale\_density\_zero} (Thm.~\ref{thm:h3}), \code{rothNumberNat\_badWindow\_density\_zero}, \code{exists\_good\_dyadic\_window}, \code{rothNumberNat\_tendsto\_atTop} \\
+\addlinespace[3pt]
+\code{EveryNReduction.lean} & \code{MORQ71EveryN}, \code{SameScaleContainers}, \code{CoarseScaleContainers}, \code{ScaleRegularity}, \code{mor\_q71\_of\_same\_scale\_containers} (Thm.~\ref{thm:h4}), \code{mor\_q71\_of\_coarse\_containers\_and\_regularity} (Thm.~\ref{thm:h5}), \code{mor\_q71\_coarse\_container\_limit\_on\_good\_scales} (Thm.~\ref{thm:h6}), \code{mor\_q71\_exists\_good\_dyadic\_subseq\_of\_coarse\_containers} (Cor.~\ref{cor:bridge}), \code{uniform\_doubling\_worst\_case\_overhead} (Thm.~\ref{thm:h7}), \code{donahue\_160\_137\_overhead} \\
+\addlinespace[3pt]
+\code{FiniteCensus.lean} & \code{M3}, \code{maskToFinset\_injOn}, \code{maskToFinset\_surj}, \code{maskThreeAPFree\_iff}, \code{I3\_eq\_countMasks3}, \code{rothNumberNat\_eq\_maxMaskCard3}, \code{M3\_eq\_countMaxMasks3}, \code{exact\_census\_n1\_to\_8} (pure-kernel \code{decide}) \\
+\addlinespace[3pt]
+\code{NonVacuity.lean} & \code{nonvacuity\_container\_n1}, \code{nonvacuity\_container\_n5}, \code{rigid\_dip\_n5}, \code{nonvacuity\_two\_extremizers\_n4}, \code{nonvacuity\_rankin\_on\_rothNumberNat}, \code{nonvacuity\_uniform\_doubling\_trivial}, and 3 formal negative controls \\
+\addlinespace[3pt]
+\code{VerifyAxioms.lean} & Exhaustive \code{\#print axioms} audit over all 46 declarations (saved to \code{AXIOMS.txt}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Non-Vacuity Witnesses and Adversarial Negative Controls}
+To ensure no theorem relies on vacuously unsatisfiable premises, \code{NonVacuity.lean} provides explicit machine-checked witnesses and sharp negative controls:
+\begin{itemize}
+  \item \emph{Minimal finite container witness (\code{nonvacuity\_container\_n5}):} The three-set family $\cC = \{\{0,1,3,4\},\, \{0,2,3\},\, \{1,2,4\}\}$ covers all $23$ sets in $\cI_3(5)$ with $|\cC| = 3 \le 2^{(1/2)\cdot 4} = 4$ and $|c| \le 4 = r_3(5)$ for every $c \in \cC$.
+  \item \emph{Hypothesis instantiations:} \code{nonvacuity\_rankin\_on\_rothNumberNat} instantiates Theorem~\ref{thm:h3} directly on \code{rothNumberNat} with $C = 4\sqrt{\ln 2}$, $\alpha = 1/2$; \code{nonvacuity\_uniform\_doubling\_trivial} instantiates Theorem~\ref{thm:h7}(1) unconditionally at $(p,q)=(1,1)$.
+  \item \emph{Formal Negative Control~1 (\code{neg\_control\_two\_extremizers\_same\_set\_fails}):} Dropping $A \ne B$ breaks Theorem~\ref{thm:basic-lower}(3) at $n = 5$, where $A = \{0,1,3,4\}$ has $|A| = r_3(5) = 4$ yet $3 \cdot 2^3 = 24 > 23 = I_3(5)$ (\code{rigid\_dip\_n5}: $23/16 < 3/2$).
+  \item \emph{Formal Negative Control~2 (\code{neg\_control\_geom\_decay\_badScale\_density\_one}):} For the dyadically subadditive constant sequence $f(n) \equiv 1$ (violating Behrend--Rankin with geometric density decay $2^{-j}$), every scale is $\varepsilon$-bad for $\varepsilon \in (0,1]$, so $B(f,\varepsilon,S) = S$ and $B(f,\varepsilon,S)/S \to 1 \ne 0$.
+  \item \emph{Formal Negative Control~3 (\code{neg\_control\_incomplete\_cover\_fails}):} Covering only the unique extremizer at $n=5$ ($\cC = \{\{0,1,3,4\}\}$) omits $\{1,2,4\} \in \cI_3(5)$ and violates $I_3(5) \le |\cC|\cdot 2^{r_3(5)}$ ($23 > 16$).
+\end{itemize}
+In addition, \code{verify\_mor\_q71\_mathlib.py} passes 4/4 independent adversarial controls (rejecting a corrupted value $I_3(8) = 113 \ne 106$, checking the rigid dip at $n=5$, checking constant-function bad-scale density~$1$, and verifying the axiom auditor rejects an injected \code{sorryAx}) and writes \code{oracle\_receipt.json} with \code{"status": "ALL\_PASSED"}. All Lean source files contain zero occurrences of \code{sorry}, \code{admit}, \code{native\_decide}, \code{unsafe}, \code{partial}, \code{@[extern]}, or custom \code{axiom} declarations, and SHA-256 digests of all key artifacts are recorded in \code{CHECKSUMS.sha256}.
+
+\begin{thebibliography}{9}
+
+\bibitem{KelleyMeka2023}
+Z.~Kelley and R.~Meka,
+\emph{Strong bounds for 3-progressions},
+Proc.\ 64th IEEE Symposium on Foundations of Computer Science (FOCS), 2023, arXiv:2302.05537.
+
+\bibitem{Mathlib4}
+The Mathlib Community,
+\emph{Mathlib4 (v4.35.0): \code{Mathlib.Combinatorics.Additive.AP.Three.Defs} and \code{Behrend}},
+\url{https://github.com/leanprover-community/mathlib4}, 2026.
+
+\bibitem{MOR2026}
+R.~Morris, J.~Ortega, and J.~Ru\'e,
+\emph{Counting arithmetic-progression-free sets},
+arXiv:2607.17746, 2026.
+
+\bibitem{Yang2026}
+T.~Yang,
+\emph{Sharp counting of $k$-AP-free sets on logarithmic density~$1$},
+arXiv:2611.39808, 2026.
+
+\bibitem{DonahueAtlas2026}
+A.~S.~Donahue,
+\emph{Erd\H{o}s Problem \#142 Atlas},
+\url{https://github.com/0thernes/erdos-142-atlas}, 2026.
+
+\end{thebibliography}
+
+\end{document}

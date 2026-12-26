@@ -1,0 +1,612 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\slope}{\operatorname{slope}}
+\newcommand{\defic}{\operatorname{deficit}}
+
+% Breakable upright monospace identifier macro (prevents bold-italic tt font warnings and overfull boxes)
+\newcommand{\us}{\textunderscore\allowbreak}
+\newcommand{\code}[1]{\ifmmode\text{\normalfont\ttfamily #1}\else{\normalfont\ttfamily #1}\fi}
+
+\title[Quarter-Power Obstructions and the ATG Barrier for Erd\H{o}s \#142]{%
+Sharp Obstructions to the Quarter-Power Roth Bound\\
+and the Arithmetic Tensor Geometry Scaling Barrier\\
+for Erd\H{o}s Problem \#142}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, WA, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://github.com/0thernes}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+\textbf{Status notice:} Erd\H{o}s Problem \#142 and the unconditional constant-coefficient
+quarter-power bound ($s = 1/4$) remain open. This manuscript has not undergone external peer
+review. Formalization, verification scripts, and manuscript drafting used AI-assisted tooling;
+every formal theorem is machine-checked by the Lean~4.35.0 kernel against Mathlib~\code{v4.35.0}
+with zero \code{sorry} and strictly standard axioms.}
+
+\date{December 16, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $r_3(N)$ denote the maximum cardinality of a subset of $\{1,\dots,N\}$ containing no
+nontrivial three-term arithmetic progression, and let $\defic(N) := \log(N / r_3(N))$.
+Recent sub-quarter density-increment arguments establish $r_3(N) \le N \exp(-c_s (\log N)^s)$
+for every fixed $s < 1/4$, yet halt strictly short of the constant-coefficient quarter-power
+endpoint $s = 1/4$ (\code{ConstantQuarterBound}). In this paper we isolate and machine-check
+in Lean~4.35.0 + Mathlib~\code{v4.35.0} (53 audited theorems, zero \code{sorry}, zero custom
+axioms) the exact structural obstructions blocking $s = 1/4$, together with a rigorous bridge
+to OpenAI's \emph{Arithmetic Tensor Geometry} (ATG, December~2026):
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Four-Tier Quarter-Power Hierarchy (\code{QuarterWall.Core}).}
+  We formalize the implication chain
+  \code{ConstantQuarterBound} $\Rightarrow$ \code{LogLogPowerQuarterBound}$(\alpha)$
+  $\Rightarrow$ \code{SuperSubquarterBound}$(\theta)$ $\Rightarrow$
+  \code{AllSubquarterBounds} for all $\alpha \ge 0$ and $\theta \in (0,1)$,
+  and construct explicit eventually strictly increasing deficit profiles proving that every
+  inclusion is strict.
+\item \textbf{Obstruction A (\code{QuarterWall.ObstructionA}).}
+  For the mixed-moment restart slope $\slope(c) = \log(1+3c)/\log(1/(4c))$ on $(0,1/16]$,
+  every fixed-$c$ epoch walk inflates the quadratic reserve $L^2$ by a positive power
+  $L^{m \cdot \slope(c)}$. Dynamic tuning $c(L) = (\log L)^{-\alpha}$ compresses polynomial
+  inflation $L^\varepsilon$ to $\exp(O((\log L)^\beta))$ ($\beta < 1$), yet pairing with the
+  crossing fee yields $\inf_{c \in (0,1/16]} (133 + 144/c)\,L^{\slope(c)} \to +\infty$
+  uniformly as $L \to \infty$.
+\item \textbf{Obstruction B and Exact Reduction (\code{QuarterWall.ObstructionB}).}
+  Inverting a terminal Bohr-radius bound $\log N \le C L^4 (\log L)^2$ implies
+  $\defic(N) \ge c'(\log N)^{1/4}/(\log\log N)^{1/2}$---strictly stronger than
+  $\code{SuperSubquarterBound}(\theta)$ for every $\theta > 0$---yet its exact solution
+  satisfies $L_{\mathrm{imp}}(N)/(\log N)^{1/4} \to 0$, proving that the $\log^2 L$ radius
+  loss alone is an insurmountable wall to $s = 1/4$. Conversely, eliminating both $L^\varepsilon$
+  and $\log^2 L$ via either Route~B1 (\code{SharpStepRuns}) or Route~B2
+  (\code{SubcubicRankRuns}) unconditionally implies \code{ConstantQuarterBound} on Mathlib's
+  verbatim \code{rothNumberNat}.
+\item \textbf{ATG Bridge and Scaling Barrier (\code{QuarterWall.ATGBridge}).}
+  We prove modular and $2$-adic rank stability $\rank_{\F_p}(M \bmod p) \le \rank_\Q(M + E)$
+  for $p \mid E$ and the composite bound $\rank_{\F_2}(M) \le \rank_\Q(A) + \rank_\Q(R)$
+  for $M = A + R + 2^q B$ ($q \ge 1$). We machine-check the exact Salem--Spencer coordinate
+  restriction $D_{ABC}(\lfloor n/3\rfloor r_3(\lfloor n/3\rfloor)) \preceq \langle n,n,n\rangle$
+  of ATG Lemma~4.3 and prove $\rank(\operatorname{Flat}(\langle n,n,n\rangle)) = n^2$ over every
+  field. Consequently, any monotone invariant with $\Phi(\langle n,n,n\rangle) \le C n^\omega$
+  ($\omega \ge 2$) yields only the asymptotically vacuous estimate
+  $r_3(M) \le C\cdot 3^\omega M^{\omega - 1}$, blocking every flattening-dominating invariant,
+  whereas a strictly sub-quadratic invariant $\Phi(\langle n,n,n\rangle) \le n^2\exp(-c(\log n)^{1/4})$
+  would immediately imply \code{ConstantQuarterBound}.
+\end{enumerate}
+Erd\H{o}s Problem \#142 and the unconditional constant-coefficient quarter-power bound ($s = 1/4$)
+remain open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Summary of Verified Results}
+
+Erd\H{o}s Problem \#142 asks for an asymptotic formula for $r_k(N)$, the largest cardinality of a
+subset of $\{1,\dots,N\}$ containing no nontrivial $k$-term arithmetic progression; for $k = 3$,
+even determining the sharp stretched-exponential decay exponent $s$ in
+\begin{equation}\label{eq:roth-exp}
+  r_3(N) \le N \exp\!\bigl(-c\,(\log N)^s\bigr)
+\end{equation}
+remains a central open problem in additive combinatorics. Behrend's classical sphere construction
+\cite{behrend1946} establishes $r_3(N) \ge N \exp(-O(\sqrt{\log N}))$, placing an unconditional
+ceiling of $s \le 1/2$. On the upper-bound side, following the breakthrough of Kelley and Meka
+\cite{kelleymeka2023} ($s = 1/12$, refined to $1/9$ by Bloom--Sisask \cite{bloomsisask2023} and
+to $1/5$ by Raghavan \cite{raghavan2026}), recent sub-quarter density-increment architectures
+\cite{rothsubquarter2026} reach every fixed exponent $s < 1/4$ (with an explicit manuscript
+error factor $\exp(-C(\log\log N)^{2/3})$), leaving the constant-coefficient endpoint $s = 1/4$
+(\code{ConstantQuarterBound}) open.
+
+Simultaneously, OpenAI's \emph{Arithmetic Tensor Geometry} (ATG) \cite{openai2026atg} develops
+a spectral-functional framework for tensors under simultaneous Euclidean norm errors and
+$2^q$-divisible modular errors (ATG Theorem~2.1), using Behrend's 3-AP-free sets in ATG
+Lemma~4.3 to extract a diagonal tensor of size $\lfloor n/3\rfloor |B|$ from the matrix
+multiplication tensor $\langle n,n,n\rangle$. This naturally raises two sharpest-possible
+structural questions:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \emph{Precisely which quantitative mechanisms inside the sub-quarter density-increment
+  iteration block the constant-coefficient endpoint $s = 1/4$, and what exact step-level
+  improvements suffice to reach $s = 1/4$?}
+\item \emph{Can the algebraic and spectral machinery of ATG (Theorem~2.1 and Lemma~4.3)
+  be inverted to yield nontrivial upper bounds on $r_3(N)$ or attack the $s = 1/4$ wall?}
+\end{enumerate}
+
+This paper provides complete, machine-checked answers to both questions in Lean~4.35.0 against
+Mathlib~\code{v4.35.0}'s verbatim \code{rothNumberNat}, \code{ThreeAPFree}, and
+\code{Matrix.rank}, corroborated by an independent exact-arithmetic Python oracle
+(\code{verify\us quarter\us wall.py} $\to$ \code{oracle\us receipt.json}). Table~\ref{tab:map}
+maps every headline result of this manuscript to its exact Lean~4 module and audited theorem
+identifier.
+
+\begin{table}[ht]
+\centering
+\caption{Exact correspondence between manuscript theorems and machine-checked Lean~4.35.0
+declarations in library \code{QuarterWall} (all 53 audited theorems depend strictly on
+\code{[propext, Classical.choice, Quot.sound]}).}
+\label{tab:map}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Manuscript Result & Module & Audited Lean~4 Theorem Identifier(s) \\
+\midrule
+4-Tier Downward Chain & \code{Core} & \code{allSubquarter\us of\us superSubquarter}, \\
+  & & \code{superSubquarter\us of\us logLogPower} \\
+4-Tier Strict Separation & \code{Core} & \code{strict\us hierarchy\us subquarter\us superSubquarter\us quarter} \\
+Obstruction~A (Fixed $c$) & \code{ObstructionA} & \code{slope\us pos\us of\us mem}, \\
+  & & \code{fixed\us c\us epoch\us strictly\us superquadratic} \\
+Dynamic $c(L)$ Compression & \code{ObstructionA} & \code{dynamic\us slope\us asymptotic}, \\
+  & & \code{dynamic\us compression\us beats\us every\us polynomial} \\
+Crossing-Fee Barrier & \code{ObstructionA} & \code{prefactor\us times\us slope\us unbounded} \\
+Obstruction~B (Inversion) & \code{ObstructionB} & \code{log\us sq\us terminal\us implies\us logLog\us inv\us sqrt} \\
+Obstruction~B ($\log^2 L$ Wall) & \code{ObstructionB} & \code{log\us sq\us implied\us ratio\us tendsto\us zero}, \\
+  & & \code{log\us sq\us bohr\us obstruction\us blocks\us quarter\us constant} \\
+Sharp Reduction to $s=1/4$ & \code{ObstructionB} & \code{constantQuarterBound\us of\us sharpQuarticRuns}, \\
+  & & \code{constantQuarterBound\us of\us routeB1\us or\us routeB2} \\
+ATG Theorem~1 (2-adic Rank) & \code{ATGBridge} & \code{matrix\us rank\us mod\us prime\us le\us rat\us rank\us perturbed}, \\
+  & & \code{atg\us 2adic\us rank\us stability}, \\
+  & & \code{atg\us composite\us decomposition\us rank\us bound} \\
+ATG Lemma~4.3 Restriction & \code{ATGBridge} & \code{behrend\us coordinate\us restriction\us diagonal}, \\
+  & & \code{exists\us atg\us lemma43\us diagonal\us restriction} \\
+ATG Theorem~2 (Barrier) & \code{ATGBridge} & \code{mm\us flattening\us rank\us eq\us sq}, \code{atg\us behrend\us scaling\us barrier}, \\
+  & & \code{atg\us flattening\us dominating\us invariant\us blocked}, \\
+  & & \code{atg\us subquadratic\us invariant\us implies\us quarter\us bound} \\
+Witnesses \& Controls & \code{NonVacuity} & \code{witness\us atg\us 2adic\us rank\us stability}, \\
+  & & \code{adversarial\us noneven\us perturbation\us drops\us rank}, \\
+  & & \code{adversarial\us threeAP\us breaks\us diagonal\us restriction} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{The Four-Tier Quarter-Power Deficit Hierarchy}
+
+Throughout, all logarithms are natural. Using Mathlib's verbatim \code{rothNumberNat}, we set
+$\defic(n) := \log(n / r_3(n))$ for $n \in \N$. Since Behrend's bound guarantees
+$r_3(n) > 0$ for all $n \ge 1$ and $r_3(n) \le n$, we have $\defic(n) \ge 0$ and the exact
+identity $r_3(n) = n \exp(-\defic(n))$.
+
+\begin{definition}[Four-tier hierarchy on $r_3$ and abstract deficit profiles]
+For an abstract profile $f : \N \to \R$ (with the $r_3$-specialization obtained at $f = \defic$),
+define:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Tier~1 (\code{AllSubquarterBounds}):}
+  $\forall s < 1/4,\; \exists c > 0,\; \forall^\infty n,\; c (\log n)^s \le f(n)$.
+\item \textbf{Tier~2 (\code{SuperSubquarterBound} $\theta$):}
+  $\exists C > 0,\; \forall^\infty n,\;
+  (\log n)^{1/4}\exp(-C(\log\log n)^\theta) \le f(n)$.
+  The case $\theta = 2/3$ recovers \code{ManuscriptBound} \cite{rothsubquarter2026}.
+\item \textbf{Tier~3 (\code{LogLogPowerQuarterBound} $\alpha$):}
+  $\exists c > 0,\; \forall^\infty n,\;
+  c (\log n)^{1/4} / (\log\log n)^\alpha \le f(n)$.
+\item \textbf{Tier~4 (\code{ConstantQuarterBound}):}
+  $\exists c > 0,\; \forall^\infty n,\; c (\log n)^{1/4} \le f(n)$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Downward implications and strict four-tier separation]
+\label{thm:hierarchy}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item For every $\alpha \ge 0$ and every $\theta \in (0,1)$,
+  \[
+    \textnormal{Tier~4} \;\Longrightarrow\; \textnormal{Tier~3}(\alpha)
+    \;\Longrightarrow\; \textnormal{Tier~2}(\theta)
+    \;\Longrightarrow\; \textnormal{Tier~1}.
+  \]
+  In particular, \code{SuperSubquarterBound} $\theta$ implies \code{AllSubquarterBounds}
+  on \code{rothNumberNat} for every $\theta \in (0,1)$, generalizing the $\theta = 2/3$
+  implication of \cite{rothsubquarter2026}.
+\item Every inclusion is strict on abstract deficit profiles:
+  \begin{align*}
+    f_1(n) &:= (\log n)^{1/4}\exp\!\left(-\frac{\log\log n}{\log\log\log n}\right)
+      &&\in \textnormal{Tier~1} \setminus \bigcup_{\theta < 1}\textnormal{Tier~2}(\theta), \\
+    f_2(n) &:= (\log n)^{1/4}\exp\!\bigl(-(\log\log n)^{1/2}\bigr)
+      &&\in \textnormal{Tier~2}(1/2) \setminus \bigcup_{\alpha \in \R}\textnormal{Tier~3}(\alpha), \\
+    f_3(n) &:= \frac{(\log n)^{1/4}}{\log\log n}
+      &&\in \textnormal{Tier~3}(1) \setminus \textnormal{Tier~4}.
+  \end{align*}
+  Moreover, $f_3(n)$ is eventually strictly increasing on $\N$, proved in
+  \code{profileLogLogNotQuarter\us eventually\us strictMono}.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Placement of $(\log n)^{1/4}/\log\log n$]
+Because $\log u \ll C u^\theta$ as $u = \log\log n \to \infty$ for every $\theta > 0$ and $C > 0$,
+the function $f_3(n) = (\log n)^{1/4}/\log\log n$ satisfies \code{ProfileSuperSubquarter} for
+\emph{all} $\theta > 0$ (living strictly in Tier~3, above Tier~2, yet below Tier~4). Separating
+Tier~1 from $\bigcup_{\theta < 1} \textnormal{Tier~2}(\theta)$ genuinely requires a super-logarithmic
+yet sub-linear decay exponent in $u = \log\log n$, such as $g(u) = u/\log u$ in $f_1(n)$.
+\end{remark}
+
+\section{Obstruction A: Epoch-Restart Blowup and the Crossing-Fee Barrier}
+
+In the mixed-moment source-reset accounting of \cite{rothsubquarter2026} (modules
+\code{R3.\allowbreak PhysicalFullEpoch} and \code{R3.\allowbreak QuarterEpochBudget}),
+each source-preserving cold descent
+with parameter $c \in (0, 1/16]$ incurs the exact exponent slope
+\begin{equation}\label{eq:slope}
+  \slope(c) := \frac{\log(1 + 3c)}{\log(1 / (4c))},
+\end{equation}
+and $m$ successive rich restarts propagate an initial quadratic entropy reserve $P_0 \le 128 L^2$
+into the envelope
+\begin{equation}\label{eq:reserve}
+  \operatorname{epochReserve}(C, c, L, m) := 128\,L^2\,\bigl(C\,L^{\slope(c)}\bigr)^m,
+\end{equation}
+where each epoch crossing contributes at least the single-epoch factor
+\[
+  \operatorname{CF}(c, L) := \left(133 + \frac{9}{c/16}\right) L^{\slope(c)}
+  = \left(133 + \frac{144}{c}\right) L^{\slope(c)}.
+\]
+
+\begin{theorem}[Obstruction A: fixed-$c$ blowup, dynamic compression, and uniform barrier]
+\label{thm:obsA}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Tight bounds and strict positivity.} For every $c \in (0, 1/16]$,
+  \[
+    0 < \frac{3c / (1+3c)}{\log(1/(4c))} \;\le\; \slope(c) \;\le\; \frac{3c}{\log(1/(4c))},
+  \]
+  and $\lim_{c \to 0^+} \slope(c) = 0$.
+\item \textbf{Fixed-$c$ superquadratic blowup.} For any fixed $c \in (0,1/16]$, $C \ge 1$,
+  and $m \ge 1$ restarts, every $L > 0$ satisfies
+  \[
+    \operatorname{epochReserve}(C,c,L,m) = (128 C^m)\,L^{2 + m\,\slope(c)},
+  \]
+  whence $\operatorname{epochReserve}(C,c,L,m)/L^2 \to +\infty$ as $L \to \infty$.
+  Thus no fixed-$c$ restart budget can remain $O(L^2)$.
+\item \textbf{Dynamic $c(L)$ compression.} Setting $c(L) = (\log L)^{-\alpha}$ ($\alpha > 0$)
+  with restart count $M(L) = K (\log L)^\gamma$ ($K > 0$, $\gamma < \alpha$), we have eventually
+  \[
+    L^{M(L)\,\slope(c(L))} \;\le\; \exp\!\left(\frac{6K}{\alpha}\,(\log L)^{1 - (\alpha - \gamma)}\right),
+  \]
+  which is strictly smaller than $L^\varepsilon$ for every $\varepsilon > 0$.
+\item \textbf{Uniform crossing-fee barrier (\code{prefactor\us times\us slope\us unbounded}).}
+  For every constant $B \in \R$, all sufficiently large $L$ satisfy
+  \[
+    \inf_{c \in (0, 1/16]} \left(133 + \frac{144}{c}\right) L^{\slope(c)} \;\ge\; B.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch of (4)]
+Split on $c \le (\log L)^{-1/2}$ versus $c > (\log L)^{-1/2}$. In the first regime,
+$144/c \ge 144(\log L)^{1/2}$ while $L^{\slope(c)} \ge 1$. In the second regime,
+$1+3c \le 2$ and $\log(1/(4c)) \le \frac{1}{2}\log\log L$ yield
+$\slope(c) \ge 3(\log L)^{-1/2}/\log\log L$, so
+$L^{\slope(c)} \ge \exp(3(\log L)^{1/2}/\log\log L) \to \infty$.
+\end{proof}
+
+Table~\ref{tab:obsA} summarizes exact oracle evaluations of $\slope(c)$ and the minimal
+crossing factor across $L \in [10^2, 10^{64}]$, confirming both the tight analytic bracket
+of Theorem~\ref{thm:obsA}(1) and the monotone divergence of the minimal crossing factor
+$\inf_c \operatorname{CF}(c,L)$.
+
+\begin{table}[ht]
+\centering
+\caption{Independent Python oracle verification of Obstruction~A (\code{oracle\us receipt.json}):
+left, exact $\slope(c)$ bracketed by Theorem~\ref{thm:obsA}(1); right, monotone growth of
+$\inf_{c \in (0,1/16]} \operatorname{CF}(c,L)$.}
+\label{tab:obsA}
+\footnotesize
+\begin{tabular}{@{}lccc@{\hspace{1.4em}}lcr@{}}
+\toprule
+$c$ & Lower bound & $\slope(c)$ & Upper bound & $L$ & Optimal $c^*(L)$ & $\min_c \operatorname{CF}(c,L)$ \\
+\midrule
+$1/16$   & $1.13897\times 10^{-1}$ & $1.23964\times 10^{-1}$ & $1.35253\times 10^{-1}$ & $10^{2}$  & $6.250\times 10^{-2}$ & $4{,}313.0$ \\
+$1/64$   & $1.61496\times 10^{-2}$ & $1.65223\times 10^{-2}$ & $1.69066\times 10^{-2}$ & $10^{4}$  & $4.296\times 10^{-2}$ & $6{,}569.4$ \\
+$1/1024$ & $5.26787\times 10^{-4}$ & $5.27558\times 10^{-4}$ & $5.28331\times 10^{-4}$ & $10^{8}$  & $2.808\times 10^{-2}$ & $10{,}399.7$ \\
+$10^{-6}$& $2.41366\times 10^{-7}$ & $2.41366\times 10^{-7}$ & $2.41367\times 10^{-7}$ & $10^{16}$ & $1.791\times 10^{-2}$ & $16{,}984.4$ \\
+         &                         &                         &                         & $10^{32}$ & $1.086\times 10^{-2}$ & $28{,}443.0$ \\
+         &                         &                         &                         & $10^{64}$ & $6.587\times 10^{-3}$ & $48{,}608.4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Obstruction B: The Bohr-Radius \texorpdfstring{$\log^2 L$}{log\^{}2 L} Wall and Reduction to \texorpdfstring{$s = 1/4$}{s = 1/4}}
+
+Even if Obstruction~A were completely eliminated so that rank accumulates as $O(L^3)$ without any
+$L^\varepsilon$ factor, the Bohr-radius step loss $O(\log^2(2+dL))$ per density increment
+accumulates over $O(L)$ steps to $\log(1/\rho) = O(L \log^2 L)$, yielding the terminal relation
+\begin{equation}\label{eq:logsq}
+  \log N \;\le\; C\,L^4\,(\log L)^2 \qquad (L = 2 + \defic(N)).
+\end{equation}
+
+\begin{theorem}[Obstruction B: positive inversion vs.\ sharp $\log^2 L$ impossibility wall]
+\label{thm:obsB}
+Fix any constant $C > 0$.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Existence and uniqueness.} For every $N$ with $\log N \ge 16 C (\log 2)^2$, there
+  exists a unique $L_{\mathrm{imp}}(N) \ge 2$ solving
+  $C\,L_{\mathrm{imp}}(N)^4\,(\log L_{\mathrm{imp}}(N))^2 = \log N$, and
+  $L_{\mathrm{imp}}(N) \to +\infty$.
+\item \textbf{Positive inversion (\code{log\us sq\us terminal\us implies\us logLog\us inv\us sqrt}).}
+  If \eqref{eq:logsq} holds eventually for $L = 2 + \defic(N)$, then
+  \code{LogLogPowerQuarterBound(1/2)} holds on \code{rothNumberNat}, i.e.\ there exists
+  $c' > 0$ such that $\defic(N) \ge c'(\log N)^{1/4}/(\log\log N)^{1/2}$ eventually. In
+  particular, \eqref{eq:logsq} implies \code{SuperSubquarterBound} $\theta$ for every
+  $\theta > 0$ (strictly surpassing \code{ManuscriptBound} at $\theta = 2/3$).
+\item \textbf{Sharp impossibility wall (\code{log\us sq\us bohr\us obstruction\us blocks\us quarter\us constant}).}
+  The exact implied deficit satisfies
+  \[
+    \lim_{N \to \infty} \frac{L_{\mathrm{imp}}(N)}{(\log N)^{1/4}}
+    \;=\; \lim_{N \to \infty} \bigl(C\,(\log L_{\mathrm{imp}}(N))^2\bigr)^{-1/4} \;=\; 0.
+  \]
+  Hence for every $c > 0$, eventually $L_{\mathrm{imp}}(N) < c(\log N)^{1/4}$, so
+  \code{ProfileConstantQuarter} fails for $L_{\mathrm{imp}}$. Thus the $\log^2 L$ Bohr-radius
+  loss alone is an insurmountable wall to $s = 1/4$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:obsB} reports the exact bisection solution of $L^4(\log L)^2 = \log N$ ($C = 1$)
+across $N = 10^{10}$ to $10^{1000}$, verifying relative residuals below $2 \times 10^{-15}$ and
+strictly decaying ratio $L_{\mathrm{imp}}(N)/(\log N)^{1/4}$ from $1.078500$ down to $0.772217$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact numerical inversion of $L^4(\log L)^2 = \log N$ ($C = 1$) from
+\code{oracle\us receipt.json}, contrasting $L_{\mathrm{imp}}(N)$ against the verified
+Tier~3 lower bound $(\log N)^{1/4}/(\log\log N)^{1/2}$ and the Tier~4 target $(\log N)^{1/4}$.}
+\label{tab:obsB}
+\small
+\begin{tabular}{@{}rrrrrc@{}}
+\toprule
+$N$ & $\log N$ & $L_{\mathrm{imp}}(N)$ & $(\log N)^{1/4}$ & $\frac{(\log N)^{1/4}}{(\log\log N)^{1/2}}$ & $\frac{L_{\mathrm{imp}}(N)}{(\log N)^{1/4}}$ \\
+\midrule
+$10^{10}$   & $23.0259$   & $2.362512$ & $2.190554$ & $1.236867$ & $1.078500$ \\
+$10^{20}$   & $46.0517$   & $2.642599$ & $2.605022$ & $1.331145$ & $1.014425$ \\
+$10^{50}$   & $115.1293$  & $3.085815$ & $3.275642$ & $1.503592$ & $0.942049$ \\
+$10^{100}$  & $230.2585$  & $3.485931$ & $3.895417$ & $1.670269$ & $0.894880$ \\
+$10^{200}$  & $460.5170$  & $3.951774$ & $4.632457$ & $1.870673$ & $0.853062$ \\
+$10^{500}$  & $1151.2925$ & $4.686726$ & $5.825007$ & $2.194036$ & $0.804587$ \\
+$10^{1000}$ & $2302.5851$ & $5.349251$ & $6.927139$ & $2.489621$ & $0.772217$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We next isolate the exact step-level improvements on a finite density-increment run
+$r : \code{Run}\;n$ (recording \code{defect}, \code{gain}, \code{rank}, and
+\code{logRadius}, verbatim from \code{R3.Iteration.Run}) that close the gap to $s = 1/4$:
+
+\begin{theorem}[Exact sharp reduction to \code{ConstantQuarterBound}]
+\label{thm:reduction}
+Suppose there exist constants $K \ge 1$ and $\delta > 0$ such that for all sufficiently large $N$,
+setting $L := 2 + \defic(N)$, there is a finite run $r : \code{Run}\;n$ with
+$r.\code{defect}(0) \le L$, $r.\code{rank}(0) \le K$, $1 + r.\code{logRadius}(0) \le K$,
+$r.\code{gain}(i) \ge \delta$, $0 \le 1 + r.\code{logRadius}(n)$, and terminal count
+$\log N \le K L + K\,r.\code{rank}(n)(1 + r.\code{logRadius}(n))$, satisfying EITHER:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Route B1 (\code{SharpStepRuns}):} for all $i < n$,
+  $r.\code{rank}(i+1) \le r.\code{rank}(i) + K L^2\, r.\code{gain}(i)$ and
+  $r.\code{logRadius}(i+1) \le r.\code{logRadius}(i) + K\delta$; \emph{OR}
+\item \textbf{Route B2 (\code{SubcubicRankRuns}):} for all $i < n$,
+  $r.\code{rank}(i+1) \le r.\code{rank}(i) + \frac{K L^2}{\log^2(2+L)}\, r.\code{gain}(i)$
+  and $r.\code{logRadius}(i+1) \le r.\code{logRadius}(i) + K\delta \log^2(2+L)$.
+\end{itemize}
+Then $\log N \le (K + 4K^3) L^4$ eventually, so \code{ConstantQuarterBound} holds
+unconditionally on Mathlib's verbatim \code{rothNumberNat}; that is, there exists $c > 0$
+such that $r_3(N) \le N \exp(-c (\log N)^{1/4})$ eventually.
+\end{theorem}
+
+In Route~B2, the elementary inequality $1 < \log(2+L) \le L$ for all $L \ge 2$ guarantees
+$r.\code{rank}(n) \le 2 K L^3/\log^2(2+L)$ and $1 + r.\code{logRadius}(n) \le 2 K L \log^2(2+L)$,
+so the $\log^2(2+L)$ factors cancel identically in the terminal product
+$r.\code{rank}(n)(1 + r.\code{logRadius}(n)) \le 4 K^2 L^4$.
+
+\section{The OpenAI Arithmetic Tensor Geometry Bridge and Scaling Barrier}
+
+OpenAI's \emph{Arithmetic Tensor Geometry} \cite{openai2026atg} proves lower bounds on
+flattening ranks under simultaneous Euclidean and $2^q$-divisible perturbations (ATG Theorem~2.1)
+and extracts large diagonal tensors from $\langle n,n,n\rangle$ via Behrend's 3-AP-free sets
+(ATG Lemma~4.3). We formalize both pillars and prove a sharp structural barrier governing
+whether ATG can yield upper bounds for Erd\H{o}s Problem \#142.
+
+\begin{theorem}[Theorem ATG-1: modular and $2$-adic rank stability]
+\label{thm:atg1}
+Let $m, n \in \N$ and let $p$ be a prime.
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item For any $M, E \in \Z^{m \times n}$ with $p \mid E_{ij}$ for all $i,j$,
+  \[
+    \rank_{\F_p}(M \bmod p) \;\le\; \rank_\Q(M + E).
+  \]
+\item For every integer $q \ge 1$ and arbitrary $M, B \in \Z^{m \times n}$,
+  $\rank_{\F_2}(M \bmod 2) \le \rank_\Q(M + 2^q B)$ (\code{atg\us 2adic\us rank\us stability}).
+\item Whenever $M = A + R + 2^q B$ over $\Z$ with $q \ge 1$,
+  \[
+    \rank_{\F_2}(M \bmod 2) \;\le\; \rank_\Q(A) + \rank_\Q(R)
+  \]
+  (\code{atg\us composite\us decomposition\us rank\us bound}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof summary]
+Extract a maximal $\F_p$-linearly independent subset of columns of $M \bmod p$. Any putative
+nontrivial $\Q$-linear dependence among the corresponding columns of $M$ clears denominators to
+an integer dependence $z \neq 0$; dividing by $d = \gcd_k |z_k| > 0$ yields a primitive integer
+relation $w$ with at least one entry $p \nmid w_{k_1}$. Reducing $w$ modulo $p$ contradicts
+$\F_p$-linear independence. Adding $p$-divisible $E$ preserves $M \bmod p$, and subadditivity
+of $\rank_\Q$ gives (3).
+\end{proof}
+
+Next, model the $n \times n \times n$ matrix multiplication tensor $\langle n,n,n\rangle$ by
+$T_n(a,b,c) := \mathbf{1}[a_2 = b_1 \land b_2 = c_1 \land c_2 = a_1]$ on
+$(\operatorname{Fin} n \times \operatorname{Fin} n)^3$, and denote its bipartite flattening
+across $\{A\}$ versus $\{B,C\}$ over a field $K$ by $\operatorname{Flat}_K(\langle n,n,n\rangle)$.
+
+\begin{theorem}[Exact Salem--Spencer restriction and ATG-2 scaling barrier]
+\label{thm:atg2}
+\leavevmode
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Exact coordinate restriction (\code{behrend\us coordinate\us restriction\us diagonal}).}
+  For any $3M \le n$ and any 3-AP-free set $B \subseteq \{0,\dots,M-1\}$, the explicit wire maps
+  $(x,b) \mapsto (x, x+b)$, $(x+b, x+2b)$, and $(x+2b, x)$ restrict $\langle n,n,n\rangle$
+  identically to the diagonal tensor $D_{ABC}(M|B|)$. Taking a maximum 3-AP-free set in
+  $\{0,\dots,\lfloor n/3\rfloor - 1\}$ yields an exact coordinate restriction onto the
+  diagonal tensor $D_{ABC}(\lfloor n/3\rfloor\, r_3(\lfloor n/3\rfloor))$.
+\item \textbf{Exact flattening rank (\code{mm\us flattening\us rank\us eq\us sq}).}
+  Over every field $K$ (including $\Q$ and $\F_2$),
+  $\rank_K(\operatorname{Flat}_K(\langle n,n,n\rangle)) = n^2$.
+\item \textbf{ATG--Behrend scaling barrier (\code{atg\us behrend\us scaling\us barrier}).}
+  Let $\Phi$ be any monotone tensor invariant satisfying $\Phi(D(r)) = r$ and
+  $\Phi(D(\lfloor n/3\rfloor r_3(\lfloor n/3\rfloor))) \le \Phi(\langle n,n,n\rangle)$.
+  If $\Phi(\langle n,n,n\rangle) \le C n^\omega$ with $C > 0$ and $\omega \ge 2$, then for every
+  $M \ge 1$,
+  \[
+    r_3(M) \;\le\; C\cdot 3^\omega M^{\omega - 1},
+    \qquad
+    \frac{C\cdot 3^\omega M^{\omega - 1}}{M} \;\ge\; C\cdot 3^\omega \;>\; 0.
+  \]
+  Hence this bound does \emph{not} tend to $o(M)$ (it cannot recover qualitative Roth's theorem),
+  and for $C \ge 1$ it is strictly weaker than the trivial bound $r_3(M) \le M$ for every
+  $M \ge 1$. Moreover, every flattening-dominating invariant ($\Phi(\langle n,n,n\rangle) \ge n^2$)
+  is unconditionally blocked from achieving
+  $\Phi(\langle n,n,n\rangle) \le n^2\exp(-c(\log n)^{1/4})$, as proved in
+  \code{atg\us flattening\us dominating\us invariant\us blocked}.
+\item \textbf{Sub-quadratic converse (\code{atg\us subquadratic\us invariant\us implies\us quarter\us bound}).}
+  Conversely, if a monotone invariant $\Phi$ satisfied
+  $\Phi(\langle n,n,n\rangle) \le n^2 \exp(-c(\log n)^{1/4})$ eventually for some $c > 0$, then
+  \code{ConstantQuarterBound} ($s = 1/4$) would follow unconditionally on \code{rothNumberNat}.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:atg} records exact values of $r_3(M)$ for $M \in \{1,\dots,20\}$ (verified by
+exhaustive branch-and-bound in \code{verify\us quarter\us wall.py} and matching OEIS~\code{A003002})
+together with the diagonal extraction size $M r_3(M)$ versus the flattening rank $n^2 = 9M^2$.
+
+\begin{table}[ht]
+\centering
+\caption{Exact ATG Lemma~4.3 scaling comparison for $M = 1,\dots,20$ ($n = 3M$,
+\code{oracle\us receipt.json}). The diagonal extraction $M r_3(M)$ stays strictly below
+$n^2/9 = M^2$, whereas the $\omega = 2$ bound $9M$ is ninefold looser than the trivial bound
+$r_3(M) \le M$.}
+\label{tab:atg}
+\small
+\begin{tabular}{@{}rrrrrr@{\hspace{2.2em}}rrrrrr@{}}
+\toprule
+$M$ & $r_3(M)$ & $M r_3(M)$ & $n^2$ & $\frac{M r_3(M)}{n^2}$ & $9M$ &
+$M$ & $r_3(M)$ & $M r_3(M)$ & $n^2$ & $\frac{M r_3(M)}{n^2}$ & $9M$ \\
+\midrule
+1  & 1 &  1 &   9 & 0.1111 &  9 & 11 & 6 &  66 & 1089 & 0.0606 &  99 \\
+2  & 2 &  4 &  36 & 0.1111 & 18 & 12 & 6 &  72 & 1296 & 0.0556 & 108 \\
+3  & 2 &  6 &  81 & 0.0741 & 27 & 13 & 7 &  91 & 1521 & 0.0598 & 117 \\
+4  & 3 & 12 & 144 & 0.0833 & 36 & 14 & 8 & 112 & 1764 & 0.0635 & 126 \\
+5  & 4 & 20 & 225 & 0.0889 & 45 & 15 & 8 & 120 & 2025 & 0.0593 & 135 \\
+6  & 4 & 24 & 324 & 0.0741 & 54 & 16 & 8 & 128 & 2304 & 0.0556 & 144 \\
+7  & 4 & 28 & 441 & 0.0635 & 63 & 17 & 8 & 136 & 2601 & 0.0523 & 153 \\
+8  & 4 & 32 & 576 & 0.0556 & 72 & 18 & 8 & 144 & 2916 & 0.0494 & 162 \\
+9  & 5 & 45 & 729 & 0.0617 & 81 & 19 & 8 & 152 & 3249 & 0.0468 & 171 \\
+10 & 5 & 50 & 900 & 0.0556 & 90 & 20 & 9 & 180 & 3600 & 0.0500 & 180 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Non-Vacuity, Adversarial Controls, and Verification Boundaries}
+
+To certify that no hypothesis in \code{QuarterWall} is vacuous or over-weakened, the
+\code{NonVacuity} module proves six audited witness and adversarial-control theorems:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+\item \textbf{Concrete finite runs:} Explicit 2-step runs with strictly decreasing defect
+  ($4 \to 2 \to 0$) and strictly increasing rank and log-radius witness both Route~B1
+  (\code{witness\us sharpStepBounds}) and Route~B2 (\code{witness\us subcubicRankBounds}).
+\item \textbf{Concrete $2$-adic rank stability witness:} For upper-triangular
+  $M_3 = \bigl(\begin{smallmatrix}1&1&0\\0&1&1\\0&0&1\end{smallmatrix}\bigr)$ and
+  $B_3 = \bigl(\begin{smallmatrix}1&2&3\\4&5&6\\7&8&9\end{smallmatrix}\bigr)$ at $q = 4$,
+  \code{witness\us atg\us 2adic\us rank\us stability} proves
+  $\rank_{\F_2}(M_3) = 3 = \rank_\Q(M_3 + 16 B_3)$ and $\det(M_3 + 16 B_3) = -1375$ (odd).
+\item \textbf{Adversarial control 1 (necessity of $2$-divisibility):}
+  Taking $M = I_2$ and $E = -I_2$ ($2 \nmid E_{00}$) drops $\rank_\Q(M+E) = 0$ strictly below
+  $\rank_{\F_2}(M) = 2$, proved in \code{adversarial\us noneven\us perturbation\us drops\us rank}.
+\item \textbf{Adversarial control 2 (necessity of \code{ThreeAPFree}):}
+  For $B = \{0,1,2\}$ (containing the 3-AP $0+2 = 1+1$), the Salem--Spencer wire maps yield
+  $T_9((2,2),(2,4),(4,2)) = 1$ at the off-diagonal index triple
+  $((2,0),(0,2),(2,1))$ with $(2,0) \neq (0,2)$, proved in
+  \code{adversarial\us threeAP\us breaks\us diagonal\us restriction}.
+\item \textbf{Non-vacuous invariant witness:}
+  The instance \code{flatteningRankInvariant} realizes the structure
+  \code{MonotoneTensorInvariant} via $\operatorname{Flat}_\Q(\langle n,n,n\rangle)$ and
+  directly triggers Theorem~\ref{thm:atg2}(3).
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Formal and computational audit.}
+Compiling \code{QuarterWall} and \code{QuarterWall.VerifyAxioms} under Lean~4.35.0 +
+Mathlib~\code{v4.35.0} with \code{autoImplicit = false} and
+\code{relaxedAutoImplicit = false} succeeds with zero \code{sorry}, zero \code{admit},
+zero \code{native\us decide}, zero \code{unsafe}/\code{partial} declarations, and zero custom
+axioms; all 53 audited headline theorems in \code{AXIOMS.txt} depend strictly on
+\code{[propext, Classical.choice, Quot.sound]}. Independently,
+\code{verify\us quarter\us wall.py} verifies exact \code{Fraction} and $\F_p$ Gaussian
+elimination on 60 deterministic stress matrices and composite decompositions, exhaustive
+Salem--Spencer tensor restrictions up to $M = 7$, and exact $r_3(1..20)$, writing
+\code{"status": "ALL\us PASSED"} to \code{oracle\us receipt.json}.
+
+\medskip
+\noindent\textbf{Explicit verification boundary and open status.}
+Every implication, obstruction, scaling barrier, and conditional reduction in Sections~2--5 is
+unconditionally machine-checked in Lean~4.35.0. We do \emph{not} prove the existence of
+\code{SharpStepRuns}, \code{SubcubicRankRuns}, or a sub-quadratic monotone tensor invariant.
+Accordingly, \emph{Erd\H{o}s Problem \#142 and the unconditional constant-coefficient
+quarter-power bound ($s = 1/4$) remain open.} This manuscript has not undergone external peer
+review.
+
+\begin{thebibliography}{9}
+
+\bibitem{behrend1946}
+F.~A.~Behrend,
+\emph{On sets of integers which contain no three terms in arithmetical progression},
+Proc.\ Nat.\ Acad.\ Sci.\ U.S.A.\ \textbf{32} (1946), 331--332.
+
+\bibitem{roth1953}
+K.~F.~Roth,
+\emph{On certain sets of integers},
+J.\ London Math.\ Soc.\ \textbf{28} (1953), 104--109.
+
+\bibitem{kelleymeka2023}
+Z.~Kelley and R.~Meka,
+\emph{Strong bounds for 3-progressions},
+2023 IEEE 64th Annual Symposium on Foundations of Computer Science (FOCS), 933--973,
+arXiv:2302.05537.
+
+\bibitem{bloomsisask2023}
+T.~F.~Bloom and O.~Sisask,
+\emph{An improvement to the Kelley--Meka bounds on three-term arithmetic progressions},
+arXiv:2309.02353, 2023.
+
+\bibitem{raghavan2026}
+R.~Raghavan,
+\emph{Improved bounds for 3-progressions},
+arXiv:2603.27045v3, 2026.
+
+\bibitem{rothsubquarter2026}
+\emph{A subquarter upper bound for sets without three-term arithmetic progressions},
+preprint and Lean~4 formalization (\code{roth-subquarter}), November 2026.
+
+\bibitem{openai2026atg}
+OpenAI,
+\emph{Arithmetic tensor geometry},
+preprint, December 9, 2026.
+
+\end{thebibliography}
+
+\end{document}

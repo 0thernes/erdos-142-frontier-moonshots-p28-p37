@@ -1,0 +1,104 @@
+{
+  "status": "ALL_PASSED",
+  "profile": {
+    "M": 162,
+    "P": 324,
+    "A": 179200,
+    "G_M": 20684160,
+    "F_1_1": 49714560,
+    "F_1_2": 58060800,
+    "exact_ratio": "160/137"
+  },
+  "checks": {
+    "mono_sub_glue_cap_9_2": true,
+    "stanley_pareto_count": 23,
+    "cyclic_lifts_verified_m2_to_37": 25,
+    "dual_27_ineq_cancellation": {
+      "54": 160,
+      "108": -137
+    },
+    "exact_gap_to_lower_bound": "0"
+  },
+  "finite_r3_doubling_1_to_105": {
+    "min_ratio": "5/4",
+    "unique_attainer_N": 5,
+    "smallest_10": [
+      {
+        "N": 5,
+        "r3_N": 4,
+        "r3_2N": 5,
+        "ratio": "5/4",
+        "float": 1.25
+      },
+      {
+        "N": 4,
+        "r3_N": 3,
+        "r3_2N": 4,
+        "ratio": "4/3",
+        "float": 1.333333
+      },
+      {
+        "N": 14,
+        "r3_N": 8,
+        "r3_2N": 11,
+        "ratio": "11/8",
+        "float": 1.375
+      },
+      {
+        "N": 41,
+        "r3_N": 16,
+        "r3_2N": 23,
+        "ratio": "23/16",
+        "float": 1.4375
+      },
+      {
+        "N": 40,
+        "r3_N": 15,
+        "r3_2N": 22,
+        "ratio": "22/15",
+        "float": 1.466667
+      },
+      {
+        "N": 2,
+        "r3_N": 2,
+        "r3_2N": 3,
+        "ratio": "3/2",
+        "float": 1.5
+      },
+      {
+        "N": 6,
+        "r3_N": 4,
+        "r3_2N": 6,
+        "ratio": "3/2",
+        "float": 1.5
+      },
+      {
+        "N": 11,
+        "r3_N": 6,
+        "r3_2N": 9,
+        "ratio": "3/2",
+        "float": 1.5
+      },
+      {
+        "N": 15,
+        "r3_N": 8,
+        "r3_2N": 12,
+        "ratio": "3/2",
+        "float": 1.5
+      },
+      {
+        "N": 36,
+        "r3_N": 14,
+        "r3_2N": 21,
+        "ratio": "3/2",
+        "float": 1.5
+      }
+    ]
+  },
+  "adversarial_controls": {
+    "T1_tamper_G162_breaks_ratio": true,
+    "T2_six_fifths_rejected": true,
+    "T3_five_fourths_rejected": true,
+    "T4_104_over_89_rejected": true
+  }
+}

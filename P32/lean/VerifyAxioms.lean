@@ -1,0 +1,12 @@
+import Point32Reduction
+
+#print axioms Point32Reduction.normalize_pair_axis
+#print axioms Point32Reduction.ap_invariant_general
+#print axioms Point32Reduction.orbit_partition_212
+#print axioms Point32Reduction.unpaired_ge_12_of_pairs_le_16
+#print axioms Point32Reduction.unpaired_ge_11_of_43_pairs_le_16
+#print axioms Point32Reduction.orbit_partition_even_axis
+#print axioms Point32Reduction.even_axis_center_kills_all_pairs
+#print axioms Point32Reduction.forced_endpoints_of_r3_211
+#print axioms Point32Reduction.prefix_suffix_pinch
+#print axioms Point32Reduction.symmetry_break_half

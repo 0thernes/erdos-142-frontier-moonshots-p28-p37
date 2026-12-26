@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization or manuscript, please cite it as below."
+title: "Six Erdos Problem #142 Frontier Moonshots in Lean 4: LasserreMask Instantiation, Quarter-Power Wall & ATG Barrier, r_3(212) Verified LRAT, Zero-Gap 160/137 Doubling Closure, Mathlib Ellenberg-Gijswijt, and MOR Q7.1 Container Bridges"
+type: software
+authors:
+  - family-names: "Donahue"
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    email: "0_0@0thernes.art"
+    affiliation: "Independent Researcher, Spokane, Washington, USA"
+version: "1.0.0"
+date-released: "2026-12-26"
+license: "Apache-2.0"
+repository-code: "https://github.com/0thernes/erdos-142-frontier-moonshots-p28-p37"
+url: "https://0thernes.art"
+keywords:
+  - "Erdos Problem 142"
+  - "Roth numbers"
+  - "Ellenberg-Gijswijt"
+  - "Lasserre hierarchy"
+  - "SAT LRAT"
+  - "cake_lpr"
+  - "Morris-Ortega-Rue"
+  - "Lean 4"

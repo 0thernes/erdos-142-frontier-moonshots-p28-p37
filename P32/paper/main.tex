@@ -1,0 +1,243 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype}
+\usepackage[margin=0.95in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[bookmarksnumbered,hidelinks]{hyperref}
+
+\hypersetup{
+  pdftitle={Structural Exclusions, Verified CakeML LRAT Refutations, and 23.47-Billion-Placement Reflection-Core Exhaustion for r3(212) in {43, 44}},
+  pdfauthor={Alexander Stephen Donahue}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\id}[1]{\texttt{\small #1}}
+
+\allowdisplaybreaks
+\setlength{\emergencystretch}{6em}
+\hbadness=10000
+\raggedbottom
+
+\begin{document}
+
+\title[Structural \& Verified-LRAT Frontier for $r_3(212) \in \{43, 44\}$]{Structural Exclusions, Verified \texttt{cake\_lpr} LRAT Refutations, and 23.47-Billion-Placement Reflection-Core Exhaustion for $r_3(212) \in \{43, 44\}$}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\thanks{ORCID: \href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}.
+GitHub: \href{https://github.com/0thernes}{https://github.com/0thernes}.
+AI-assisted independent research preprint. Structural reductions are machine-checked in
+zero-Mathlib Lean~4.35.0 (\id{Point32Reduction.lean}, strictly \id{[propext, Classical.choice,
+Quot.sound]}, 7/10 theorems choice-free). SAT refutations are verified by the formally verified
+CakeML checker \id{cake\_lpr}. Unrestricted $r_3(212) \in \{43, 44\}$ and Erd\H{o}s Problem~\#142
+remain open. This manuscript has not undergone external peer review.}
+\date{December 16, 2026}
+\subjclass[2020]{Primary 11B25, 05D10; Secondary 68T20, 68V20}
+\keywords{Erd\H{o}s Problem \#142, Roth numbers, $r_3(212)$, reflection cores, SAT, LRAT,
+\texttt{cake\_lpr}, cube-and-conquer, Lean 4}
+
+\begin{abstract}
+The exact integer Roth number $r_3(N)$ (the maximum cardinality of a $3$-AP-free subset of
+$\{1, \dots, N\}$) is known exactly through $N = 211$, with $r_3(211) = 43$ and
+$r_3(212) \in \{43, 44\}$ (Erd\H{o}s~142 Dossier Point~32). Prior work in the Erd\H{o}s~142 Atlas
+(\id{lab/attack18}) exhaustively checked $91{,}947$ shifted placements of $K = 20$ reflection-pair
+cores in single-threaded JavaScript, proving that any $44$-element $3$-AP-free subset of $[212]$
+must have $\le 19$ reflection pairs ($\ge 6$ unpaired elements) around every reflection axis.
+
+In this paper we advance the computational, SAT/LRAT, and formal-reduction frontier on $r_3(212)$
+across four independent tracks:
+\begin{enumerate}
+  \item \textbf{$255{,}000\times$ leapfrog in reflection-core exhaustion ($K = 20, 19, 18, 17$):}
+  Using a $24$-core C++20/OpenMP incremental $320$-bit exclusion solver (\id{folded\_k17.cpp}),
+  cross-checked bit-for-bit against an independent zero-\id{unsafe} Safe Rust implementation
+  (\id{folded\_rust.rs}) and positive controls at $K = 20$, we exhaustively certify \textbf{all
+  $23{,}474{,}137{,}859$ shifted placements} of all $8{,}440{,}325{,}743$ reflection cores with
+  $K = 17$ pairs across both canonical axes ($212$ and $213$, $71.18$ billion search nodes in
+  $197.7\,\mathrm{s}$). Not a single $43$-element or $44$-element $3$-AP-free subset exists with
+  $\ge 17$ reflection pairs around any axis $s \in [0, 422]$.
+  \item \textbf{Machine-checked Lean~4 reductions (\id{Point32Reduction.lean}):} With zero external
+  search axioms, we prove all-axis normalization, exact orbit accounting yielding the doubled
+  unpaired-element floor ($\ge 12$ unpaired elements for any $44$-set and $\ge 11$ for any $43$-set
+  when pairs $\le 16$), forced endpoints ($A(0) = A(211) = \mathrm{true}$), and exact SAT
+  prefix/suffix pinch and reflection-symmetry soundness.
+  \item \textbf{End-to-end CaDiCaL $\to$ LRAT $\to$ \id{cake\_lpr} certifications:} Using a lean
+  bidirectional sequential-counter CNF encoding ($9{,}540$ variables, $48{,}525$ clauses at $N=212$),
+  we generate and independently certify $10$ machine-checked \id{cake\_lpr} (\id{VERIFIED UNSAT})
+  proofs: a full unrestricted scaling ladder across $N \in \{41, 50, 60, 70, 81, 90, 100\}$ plus
+  \textbf{three sharp saturated-prefix cubes on $[212]$} proving formally that no $44$-element
+  $3$-AP-free subset of $[212]$ can attain $16$ elements in $[1, 41]$, $18$ elements in $[1, 54]$,
+  or $19$ elements in $[1, 60]$ (nor in their mirror suffixes).
+  \item \textbf{Large-scale Tabu+SA search and cluster scaling receipt:} A $24$-core C++20
+  Tabu+Simulated Annealing hunter executed $87{,}135{,}293$ swap steps across $1{,}328$ restarts
+  without finding a $44$-set (best $2$ conflicts), while our exact scaling ladder quantifies the
+  cluster-scale cube-and-conquer compute still required to settle unrestricted $r_3(212) \le 43$.
+\end{enumerate}
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Honest Epistemic Scope}
+
+Let $r_3(N)$ denote the maximum cardinality of a $3$-term arithmetic-progression-free subset of
+$\{0, 1, \dots, N-1\}$ (equivalently $\{1, \dots, N\}$ in $1$-based coordinates). Exact values are
+known through $r_3(211) = 43$, leaving $r_3(212) \in \{43, 44\}$ as the smallest open finite
+instance in the Erd\H{o}s~142 Atlas (Dossier Point~32).
+
+\begin{remark}[Honest Verification Boundary]
+Unrestricted $r_3(212) \in \{43, 44\}$ and Erd\H{o}s Problem~\#142 remain open. No output of any
+C++, Rust, or heuristic search is assumed as an axiom in Lean~4. Our deliverables strictly separate:
+(a) kernel-checked Lean~4 structural reductions (\id{Point32Reduction.lean}, zero \id{sorry}, zero
+custom axioms), (b) formally verified CakeML \id{cake\_lpr} UNSAT proofs for $N \le 100$ and three
+saturated-prefix cubes of $[212]$, (c) bit-for-bit multi-language exhaustive searches excluding
+all $K \ge 17$ reflection cores across $23.47$ billion placements, and (d) heuristic Tabu+SA
+evidence ($87.1\text{M}$ steps, min $2$ conflicts). AI assistance was used in algorithm design,
+Lean proof engineering, and drafting under human direction. This manuscript has not undergone
+external peer review.
+\end{remark}
+
+\section{Machine-Checked Lean~4 Reductions (\id{Point32Reduction.lean})}
+
+Working in zero-Mathlib Lean~4.35.0 (\id{autoImplicit = false}, \id{relaxedAutoImplicit = false}),
+we formalize all structural reductions connecting external reflection-core searches and SAT/LRAT
+encodings to literal $3$-AP-freeness (\id{Free3}):
+\begin{enumerate}
+  \item \textbf{All-axis normalization (\id{normalize\_pair\_axis}, \id{ap\_invariant\_general}):}
+  For any reflection sum $s \in [0, 422]$, the affine map $x \mapsto \mathrm{flip}_s(x) + \delta_s$
+  preserves $3$-AP-freeness and maps every pair $\{x, y\} \subseteq [0, 211]$ with $x + y = s$ into
+  a canonical reflection pair with $u + v \in \{210, 211\}$ ($1$-based axis $212$ or $213$), with
+  exact shift recovery $u - \delta_s$.
+  \item \textbf{Doubled unpaired-element floors:} From the exact orbit identity
+  $2\,\mathrm{paired}_{211}(A) + \mathrm{single}_{211}(A) = |A|$ (\id{orbit\_partition\_212}),
+  the theorems \id{unpaired\_ge\_12\_of\_pairs\_le\_16} and \id{unpaired\_ge\_11\_of\_43\_pairs\_le\_16}
+  show that excluding all $17$-pair cores ($\mathrm{paired} \le 16$) immediately forces at least \textbf{$12$
+  unpaired elements} for any $44$-set and at least \textbf{$11$ unpaired elements} for any $43$-set
+  around every reflection axis. On the even axis ($u + v = 210$), the lemma
+  \id{even\_axis\_center\_kills\_all\_pairs} proves that including the midpoint $105$ forces zero pairs.
+  \item \textbf{SAT encoding soundness (\id{forced\_endpoints\_of\_r3\_211}, \id{prefix\_suffix\_pinch},
+  \id{symmetry\_break\_half}):} Assuming $r_3(211) \le 43$, every $44$-set in $[0, 211]$ must satisfy
+  $A(0) = \mathrm{true} \wedge A(211) = \mathrm{true}$; for every $L \le N$,
+  $K - r_3(N - L) \le |A \cap [0, L)| \le r_3(L)$; and reversal yields a $3$-AP-free set of equal
+  size with at least $\lceil K/2 \rceil$ elements in the left half $[0, N/2)$.
+\end{enumerate}
+All $10$ audited declarations in \id{VerifyAxioms.lean} depend strictly on standard axioms
+($7/10$ choice-free \id{[propext, Quot.sound]}; $3/10$ in \id{[propext, Classical.choice, Quot.sound]}).
+
+\section{23.47-Billion-Placement Exhaustive Reflection-Core Exclusion ($K = 20 \to 17$)}
+
+To push strictly past \id{attack18}'s $K = 20$ ceiling ($91{,}947$ placements), we engineered three
+independent solvers:
+\begin{itemize}
+  \item \id{folded\_omp.cpp} / \id{folded\_fast.cpp}: $24$-core C++20/OpenMP $128$-bit folded-pair
+  clique-cover DFS with early $(K - \ell - 1)$-clique pruning and $256$-bit site extension.
+  \item \id{folded\_k17.cpp}: incremental $320$-bit site-exclusion mask maintained along DFS depths,
+  replacing the $O(K^2)$ per-shift candidate rebuild with $O(1)$ bit-shifts across all $t \in [0, \min_p]$
+  and immediately skipping placements with $2K + |\mathrm{pool}| < 43$.
+  \item \id{folded\_rust.rs}: completely independent zero-\id{unsafe} Safe Rust (\id{rustc 1.94.1})
+  cross-verifier.
+\end{itemize}
+
+At $K = 20$, \id{folded\_omp.exe} reproduced \id{attack18} down to the single search node
+($715{,}958{,}634$ and $696{,}418{,}606$ nodes) in $4.80\,\mathrm{s} + 5.16\,\mathrm{s}$;
+\id{folded\_rust.exe} matched \id{folded\_fast.exe} bit-for-bit on nodes ($756{,}094{,}006$ and
+$743{,}779{,}113$), cores ($15{,}038$ and $34{,}527$), placements ($30{,}846$ and $61{,}101$), and
+max-size histograms; and positive controls on \id{folded\_k17.exe} with \id{min\_search = 42}
+recovered exact \id{checked\_ext} counts ($603$ and $1{,}761$) matching \id{attack18}'s eligible
+histograms to the single placement. Table~\ref{tab:cores} summarizes the complete exhaustion through
+$K = 17$.
+
+\begin{table}[ht]
+\centering
+\caption{Exhaustive reflection-core exclusion on $[212]$ ($K = 20, 19, 18, 17$, both canonical axes).}
+\label{tab:cores}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccrrrrrr@{}}
+\toprule
+$K$ & Axis & Search Nodes & Valid Cores & Shifted Placements & Max $|A|$ & $\ge 43$ / $\ge 44$ & Time (s) \\
+\midrule
+20 & 212 & $715{,}958{,}634$ & $15{,}038$ & $30{,}846$ & 42 & 0 / 0 & 4.60 \\
+20 & 213 & $696{,}418{,}606$ & $34{,}527$ & $61{,}101$ & 42 & 0 / 0 & 5.16 \\
+19 & 212 & $2{,}168{,}768{,}119$ & $2{,}668{,}996$ & $6{,}015{,}767$ & 42 & 0 / 0 & 11.49 \\
+19 & 213 & $2{,}159{,}297{,}683$ & $4{,}777{,}056$ & $9{,}672{,}305$ & 42 & 0 / 0 & 11.34 \\
+18 & 212 & $7{,}537{,}522{,}160$ & $161{,}682{,}675$ & $409{,}035{,}175$ & 42 & 0 / 0 & 31.42 \\
+18 & 213 & $7{,}716{,}235{,}835$ & $230{,}751{,}528$ & $542{,}912{,}701$ & 42 & 0 / 0 & 60.81 \\
+\textbf{17} & \textbf{212} & $\mathbf{34{,}992{,}168{,}518}$ & $\mathbf{3{,}868{,}337{,}106}$ & $\mathbf{11{,}028{,}674{,}491}$ & $\mathbf{\le 42}$ & \textbf{0 / 0} & \textbf{96.32} \\
+\textbf{17} & \textbf{213} & $\mathbf{36{,}192{,}914{,}250}$ & $\mathbf{4{,}571{,}988{,}637}$ & $\mathbf{12{,}445{,}463{,}368}$ & $\mathbf{\le 42}$ & \textbf{0 / 0} & \textbf{101.39} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across all $23{,}474{,}137{,}859$ shifted placements at $K = 17$ ($28{,}013{,}690$ surviving
+candidate pools with $34 + |\mathrm{pool}| \ge 43$), zero $43$-sets and zero $44$-sets exist.
+Consistent with this exclusion, independent oracle verification of the known $43$-element witness
+\id{N212\_K43\_witness.json} (span $209$) reveals a maximum of only $11$ reflection pairs across all
+axes, confirming strong inherent asymmetry of maximal $43$-sets near $N = 212$.
+
+\section{Lean SAT + Direct LRAT + \id{cake\_lpr} Verified Refutations}
+
+For SAT certification (\id{sat\_lrat\_pipeline.py}), we avoid redundant sliding-window counters
+and instead encode $r_3(N) \ge K$ with: (i) all $3$-AP clauses, (ii) a single exact bidirectional
+sequential prefix counter $p_{i,j} \Leftrightarrow \sum_{t=0}^i x_t \ge j+1$ ($O(NK)$ variables),
+(iii) single-literal unit clauses $-p_{L-1, r_3(L)}$ and $+p_{L-1, K - r_3(N-L) - 1}$ for all
+$1 \le L < N$ (justified by \id{prefix\_suffix\_pinch}), and (iv) reflection symmetry breaking
+$p_{\lfloor N/2 \rfloor - 1, \lceil K/2 \rceil - 1}$ (\id{symmetry\_break\_half}). Every UNSAT run
+emits ASCII LRAT directly from \id{cadical -{}-lrat=true -{}-binary=false} and is independently checked
+by the formally verified CakeML checker \id{cake\_lpr}. Table~\ref{tab:lrat} records all $10$
+certified \id{VERIFIED UNSAT} proofs.
+
+\begin{table}[ht]
+\centering
+\caption{Formally verified \texttt{cake\_lpr} (\texttt{VERIFIED UNSAT}) proofs: unrestricted ladder ($N \le 100$) and $[212]$ cube refutations.}
+\label{tab:lrat}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrl@{}}
+\toprule
+Instance / Cube & $N$ & $K$ & Vars & Clauses & CaDiCaL & LRAT Size & \texttt{cake\_lpr} (s) \\
+\midrule
+\texttt{r3\_41\_le\_16} & 41 & 17 & 738 & 3,180 & 5.201s & 11.9 KB & Verified (0.243) \\
+\texttt{r3\_50\_le\_16} & 50 & 17 & 900 & 4,001 & 0.225s & 591.7 KB & Verified (0.250) \\
+\texttt{r3\_60\_le\_19} & 60 & 20 & 1,260 & 5,672 & 0.263s & 1.12 MB & Verified (0.276) \\
+\texttt{r3\_70\_le\_20} & 70 & 21 & 1,540 & 7,079 & 2.326s & 17.46 MB & Verified (1.920) \\
+\texttt{r3\_81\_le\_22} & 81 & 23 & 1,944 & 9,066 & 11.289s & 77.49 MB & Verified (8.375) \\
+\texttt{r3\_90\_le\_24} & 90 & 25 & 2,340 & 10,997 & 31.101s & 198.94 MB & Verified (18.847) \\
+\texttt{r3\_100\_le\_27} & 100 & 28 & 2,900 & 13,668 & 0.219s & 37.7 KB & Verified (0.239) \\
+\midrule
+\textbf{\texttt{cube\_p41\_eq16}} ($|A\cap[1,41]|\ge 16$) & 212 & 44 & 9,540 & 48,525 & 8.104s & 77.94 MB & \textbf{Verified (5.619)} \\
+\textbf{\texttt{cube\_q1\_eq18}} ($|A\cap[1,54]|\ge 18$) & 212 & 44 & 9,540 & 48,525 & 0.787s & 5.34 MB & \textbf{Verified (0.751)} \\
+\textbf{\texttt{cube\_p60\_eq19}} ($|A\cap[1,60]|\ge 19$) & 212 & 44 & 9,540 & 48,525 & 5.710s & 38.23 MB & \textbf{Verified (2.890)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The three $[212]$ \id{cake\_lpr} proofs establish formally that any hypothetical $44$-element
+$3$-AP-free subset of $[212]$ strictly fails to saturate the prefix optima at $L \in \{41, 54, 60\}$
+(having $\le 15$ elements in $[1,41]$, $\le 17$ in $[1,54]$, and $\le 18$ in $[1,60]$, and
+identically in the mirror suffixes). Meanwhile, the exponential wall from $N = 70$ ($2.3\,\mathrm{s}$)
+$\to$ $N = 81$ ($11.3\,\mathrm{s}$) $\to$ $N = 90$ ($31.1\,\mathrm{s}$) $\to$ $N = 110$ (timeout at
+$45\,\mathrm{s}$, $\sim 2.5\times$--$3\times$ per $+10$ sites away from plateau jumps) demonstrates
+honestly why unrestricted SAT+LRAT closure of $r_3(212) \le 43$ remains a multi-node cluster
+cube-and-conquer task (estimated $\sim 10^4$--$10^5$ CPU-hours without stronger global symmetry or
+incidence cuts). Alongside these proofs, our $24$-core C++20 Tabu+SA search (\id{hunt\_r3\_212.cpp})
+completed $87{,}135{,}293$ swap steps across $1{,}328$ restarts in $30.04\,\mathrm{s}$ at $K=44$,
+stalling at $2$ residual $3$-AP conflicts.
+
+\begin{thebibliography}{9}
+\bibitem{Attack18} A.~S.~Donahue, \emph{Structural reductions and reflection-core exclusions for finite progression problems}, Erd\H{o}s~142 Atlas (\texttt{lab/attack18}), 2026.
+\bibitem{CakeLPR} Y.~K.~Tan, M.~J.~H.~Heule, and M.~O.~Myreen, \emph{cake\_lpr: Verified propagation redundancy checking in CakeML}, TACAS 2021.
+\bibitem{CaDiCaL} A.~Biere et al., \emph{CaDiCaL 2.0}, CAV 2024.
+\end{thebibliography}
+
+\end{document}

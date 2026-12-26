@@ -1,0 +1,35 @@
+{
+  "title": "Six Erdos Problem #142 Frontier Moonshots in Lean 4: LasserreMask Instantiation, Quarter-Power Wall & ATG Barrier, r_3(212) Verified LRAT, Zero-Gap 160/137 Doubling Closure, Mathlib Ellenberg-Gijswijt, and MOR Q7.1 Container Bridges",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-26",
+  "creators": [
+    {
+      "name": "Donahue, Alexander Stephen",
+      "affiliation": "Independent Researcher, Spokane, Washington, USA",
+      "orcid": "0009-0006-8168-9648"
+    }
+  ],
+  "description": "Six companion Lean 4.35.0 formalization, SAT/LRAT, and manuscript tracks (Points 28, 31, 32, 34, 35, 37) from the December 2026 Erdos Problem #142 Eight Frontier Moonshots campaign (174 audited theorems across 45 Lean files, zero forbidden tokens, 6 compiled preprints).",
+  "access_right": "open",
+  "license": "apache-2.0",
+  "keywords": [
+    "Erdos Problem 142",
+    "Roth numbers",
+    "Ellenberg-Gijswijt",
+    "Lasserre hierarchy",
+    "SAT LRAT",
+    "cake_lpr",
+    "Morris-Ortega-Rue",
+    "Lean 4"
+  ],
+  "version": "1.0.0",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/0thernes/erdos-142-frontier-moonshots-p28-p37",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "notes": "Independent research preprint (not peer reviewed). Erd\u0151s Problem #142 remains open. AI-assisted proof engineering and typesetting disclosed; all formal theorems checked by the Lean 4.35.0 kernel strictly within [propext, Classical.choice, Quot.sound]."
+}
